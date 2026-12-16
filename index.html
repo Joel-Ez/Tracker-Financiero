@@ -1026,10 +1026,10 @@
     }
 
     #savings-52-page.light-theme {
-      --s52-bg: #f8fafc;
+      --s52-bg: #f1f5f9;
       --s52-surface: #ffffff;
       --s52-field: #f8fafc;
-      --s52-border: #e2e8f0;
+      --s52-border: #cbd5e1;
       --s52-text: #0f172a;
       --s52-heading: #1e293b;
       --s52-muted: #64748b;
@@ -1048,11 +1048,75 @@
       display: block;
     }
 
+    .s52-top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--s52-bg);
+      padding: 12px 16px 8px;
+      border-bottom: none;
+    }
+
+    .s52-top-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--s52-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .s52-top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .s52-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .s52-pill-btn {
+      background: var(--s52-surface);
+      border: 1px solid var(--s52-border);
+      color: var(--s52-text);
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    #s52-btn-download-top {
+      background: #000000;
+      border-color: #000000;
+      color: #ffffff;
+    }
+
     #s52-sticky-progress {
       position: sticky;
-      top: 64px;
+      top: 78px;
       z-index: 25;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      background: var(--s52-bg);
+      padding-top: 4px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .s52-sticky-progress-inner {
+      background: var(--s52-surface);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--s52-border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     }
 
     .s52-week-grid { display: grid; gap: 8px; }
@@ -1229,23 +1293,20 @@
       </div>
     </div>
 
-    <header style="background:var(--s52-surface); border-bottom:1px solid var(--s52-border); position:sticky; top:0; z-index:30;">
-      <div style="max-width:1152px; margin:0 auto; padding:0 16px; height:64px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-          <button onclick="closeSavings52Page()" style="padding:7px 11px; border-radius:10px; font-size:0.78rem; font-weight:700; background:var(--s52-seg-bg); color:var(--s52-text); border:1px solid var(--s52-border); cursor:pointer; white-space:nowrap;">← Volver</button>
-          <div style="min-width:0;">
-            <h1 style="font-size:1rem; font-weight:700; color:var(--s52-text); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🐷 Reto de Ahorro</h1>
-            <p style="font-size:0.72rem; color:var(--s52-muted);">Planificador progresivo</p>
+    <header class="s52-top-header">
+      <div style="max-width:1152px; margin:0 auto;">
+        <span class="s52-top-title">🐷 Reto 52 Semanas</span>
+        <div class="s52-top-actions">
+          <button type="button" class="s52-pill-btn" onclick="closeSavings52Page()">← Volver</button>
+          <div class="s52-right-actions">
+            <button type="button" id="s52-btn-reset-header" class="s52-pill-btn">↺ Reiniciar</button>
+            <button type="button" id="s52-btn-download-top" class="s52-pill-btn">⬇ Descargar PDF</button>
           </div>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-          <button id="s52-btn-reset-header" style="padding:6px 8px; border-radius:8px; font-size:0.75rem; font-weight:500; color:var(--s52-muted); background:transparent; border:none; cursor:pointer;">↺ Reiniciar</button>
-          <button id="s52-btn-download-top" style="padding:8px 12px; border-radius:8px; font-size:0.75rem; font-weight:600; background:#0f172a; color:#fff; border:1px solid #334155; cursor:pointer; white-space:nowrap;">⬇ Descargar PDF</button>
         </div>
       </div>
     </header>
 
-    <main style="flex-grow:1; max-width:1152px; width:100%; margin:0 auto; padding:24px 16px;">
+    <main style="flex-grow:1; max-width:1152px; width:100%; margin:0 auto; padding:10px 16px 24px;">
       <section style="background:var(--s52-surface); border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); border:1px solid var(--s52-border); padding:20px; margin-bottom:24px;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:8px;">
           <h2 style="font-size:1rem; font-weight:700; color:var(--s52-heading);">Configura tu Plan de Ahorro</h2>
@@ -1312,22 +1373,24 @@
         </div>
       </section>
 
-      <section id="s52-sticky-progress" style="background:var(--s52-surface); border-radius:16px; padding:18px; border:1px solid var(--s52-border); margin-bottom:24px;">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-          <div>
-            <h3 style="font-size:0.875rem; font-weight:700; color:var(--s52-heading); display:flex; align-items:center; gap:8px;">
-              Tu Progreso Actual <span id="s52-progress-badge" style="font-size:0.75rem; font-weight:600; padding:2px 8px; border-radius:6px; background:var(--s52-seg-bg); color:var(--s52-submuted);">0%</span>
-            </h3>
-            <p style="font-size:0.75rem; color:var(--s52-muted);">Toca un bloque conforme vayas guardando el dinero.</p>
+      <section id="s52-sticky-progress">
+        <div class="s52-sticky-progress-inner">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+            <div>
+              <h3 style="font-size:0.875rem; font-weight:700; color:var(--s52-heading); display:flex; align-items:center; gap:8px;">
+                Tu Progreso Actual <span id="s52-progress-badge" style="font-size:0.75rem; font-weight:600; padding:2px 8px; border-radius:6px; background:var(--s52-seg-bg); color:var(--s52-submuted);">0%</span>
+              </h3>
+              <p style="font-size:0.75rem; color:var(--s52-muted);">Toca un bloque conforme vayas guardando el dinero.</p>
+            </div>
+            <div>
+              <span style="font-size:0.75rem; color:var(--s52-muted);">Llevas ahorrado: </span>
+              <span id="s52-current-saved-amount" style="font-size:1rem; font-weight:800; color:#059669;">€0</span>
+              <span style="font-size:0.75rem; color:var(--s52-hint);"> / <span id="s52-target-saved-amount">—</span></span>
+            </div>
           </div>
-          <div>
-            <span style="font-size:0.75rem; color:var(--s52-muted);">Llevas ahorrado: </span>
-            <span id="s52-current-saved-amount" style="font-size:1rem; font-weight:800; color:#059669;">€0</span>
-            <span style="font-size:0.75rem; color:var(--s52-hint);"> / <span id="s52-target-saved-amount">—</span></span>
+          <div style="width:100%; height:14px; background:var(--s52-seg-bg); border-radius:9999px; overflow:hidden; padding:2px; border:1px solid var(--s52-border);">
+            <div id="s52-progress-bar" style="height:100%; background:linear-gradient(90deg, #10b981, #34d399); border-radius:9999px; width:0%; transition:width .4s ease;"></div>
           </div>
-        </div>
-        <div style="width:100%; height:14px; background:var(--s52-seg-bg); border-radius:9999px; overflow:hidden; padding:2px; border:1px solid var(--s52-border);">
-          <div id="s52-progress-bar" style="height:100%; background:linear-gradient(90deg, #10b981, #34d399); border-radius:9999px; width:0%; transition:width .4s ease;"></div>
         </div>
       </section>
 
@@ -1337,7 +1400,7 @@
             <h2 style="font-size:1rem; font-weight:700; color:var(--s52-heading);">🧾 Planificación de ahorro</h2>
             <p style="font-size:0.75rem; color:var(--s52-muted);">Toca un bloque para marcarlo en verde. La cifra pequeña es el total acumulado hasta esa semana.</p>
           </div>
-          <button id="s52-btn-download" style="padding:10px 16px; border-radius:12px; font-size:0.875rem; font-weight:600; background:#0f172a; color:#fff; border:1px solid #334155; cursor:pointer; white-space:nowrap;">⬇ Descargar PDF</button>
+          <button id="s52-btn-download" style="padding:10px 16px; border-radius:12px; font-size:0.875rem; font-weight:600; background:#000000; color:#fff; border:1px solid #334155; cursor:pointer; white-space:nowrap;">⬇ Descargar PDF</button>
         </div>
         <div id="s52-app-grid" class="s52-week-grid"></div>
       </section>
