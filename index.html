@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
-  <title>Tracker Financiero Trimestral</title>
+  <title>Tracker Financiero</title>
   
   <!-- Librerías para Exportación PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   
   <!-- Librería para Arrastre (Drag and Drop) nativo y táctil móvil -->
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
@@ -79,26 +80,34 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .header-actions-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .theme-toggle-btn, .global-undo-btn {
+    .theme-toggle-btn, .global-undo-btn, .savings-nav-btn {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       color: var(--text-main);
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 20px;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+    }
+
+    .savings-nav-btn {
+      border-color: var(--success);
+      color: var(--success);
     }
 
     .global-undo-btn:disabled {
@@ -111,8 +120,17 @@
       gap: 8px;
     }
 
+    .stat-card-mode {
+      flex: 1.1;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      min-width: 0;
+    }
+
     .stat-card-quarter {
-      flex: 1.2;
+      flex: 1.4;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       padding: 8px 10px;
@@ -132,7 +150,7 @@
       justify-content: space-between;
     }
 
-    .stat-card-quarter label, .stat-card-income label {
+    .stat-card-mode label, .stat-card-quarter label, .stat-card-income label {
       display: block;
       font-size: 0.65rem;
       text-transform: uppercase;
@@ -141,7 +159,7 @@
       margin-bottom: 2px;
     }
 
-    .stat-card-quarter select {
+    .stat-card-mode select, .stat-card-quarter select {
       width: 100%;
       background: transparent;
       border: none;
@@ -219,7 +237,7 @@
       flex-shrink: 0;
     }
 
-    .stat-card-quarter select option {
+    .stat-card-quarter select option, .stat-card-mode select option {
       background: var(--card-bg);
       color: var(--text-main);
     }
@@ -977,99 +995,380 @@
       gap: 12px;
       margin-top: 8px;
     }
+
+    /* Segunda página: Reto de Ahorro 52 Semanas */
+    #savings-52-page {
+      --s52-bg: #0f172a;
+      --s52-surface: #1e293b;
+      --s52-field: #0f172a;
+      --s52-border: #334155;
+      --s52-text: #f8fafc;
+      --s52-heading: #f8fafc;
+      --s52-muted: #94a3b8;
+      --s52-submuted: #cbd5e1;
+      --s52-hint: #94a3b8;
+      --s52-seg-bg: #0f172a;
+      --s52-card-bg: #1e293b;
+      --s52-card-border: #475569;
+      --s52-done-bg: #064e3b;
+      --s52-done-border: #10b981;
+      --s52-done-text: #ecfdf5;
+      --s52-done-acc: #6ee7b7;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: var(--s52-bg);
+      color: var(--s52-text);
+      overflow-y: auto;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 20px));
+    }
+
+    #savings-52-page.light-theme {
+      --s52-bg: #f8fafc;
+      --s52-surface: #ffffff;
+      --s52-field: #f8fafc;
+      --s52-border: #e2e8f0;
+      --s52-text: #0f172a;
+      --s52-heading: #1e293b;
+      --s52-muted: #64748b;
+      --s52-submuted: #475569;
+      --s52-hint: #94a3b8;
+      --s52-seg-bg: #f1f5f9;
+      --s52-card-bg: #ffffff;
+      --s52-card-border: #334155;
+      --s52-done-bg: #a7f3d0;
+      --s52-done-border: #059669;
+      --s52-done-text: #064e3b;
+      --s52-done-acc: #065f46;
+    }
+
+    #savings-52-page.active {
+      display: block;
+    }
+
+    .s52-week-grid { display: grid; gap: 8px; }
+    .s52-week-card { position: relative; border: 1.5px solid var(--s52-card-border); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--s52-card-bg); cursor: pointer; user-select: none; transition: background-color .15s, border-color .15s; }
+    .s52-week-card:hover { border-color: var(--s52-text); }
+    .s52-week-card.done { background: var(--s52-done-bg); border-color: var(--s52-done-border); }
+    .s52-week-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--s52-submuted); }
+    .s52-week-amount { font-size: 15px; font-weight: 800; color: var(--s52-text); }
+    .s52-week-card.done .s52-week-amount { color: var(--s52-done-text); }
+    .s52-week-acc { position: absolute; right: 5px; bottom: 3px; font-size: 8px; font-weight: 600; color: var(--s52-muted); white-space: nowrap; }
+    .s52-week-card.done .s52-week-acc { color: var(--s52-done-acc); }
+
+    #s52-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #s52-app-grid .s52-week-card { height: 74px; }
+
+    /* Hoja del PDF: estilo original exacto para colorear bloques */
+    #s52-pdf-capture { position: fixed; left: 0; top: 0; opacity: 0; pointer-events: none; z-index: -1; }
+    #s52-pdf-sheet { width: 794px; height: 1120px; overflow: hidden; background: #fff; padding: 36px 40px; box-sizing: border-box; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
+    .s52-ph-kicker { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #64748b; }
+    .s52-ph-title { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-top: 2px; color: #0f172a; }
+    .s52-ph-sub { font-size: 12px; color: #475569; margin-top: 6px; }
+    .s52-ph-rule { border-bottom: 2px solid #1e293b; margin: 12px 0 14px; }
+    .s52-pdf-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .s52-pdf-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; background: #fff; }
+    .s52-pdf-card.hero { background: linear-gradient(135deg, #059669, #047857); border: none; color: #fff; }
+    .s52-pdf-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #64748b; }
+    .s52-pdf-card.hero .s52-pdf-label { color: #d1fae5; }
+    .s52-pdf-value { font-size: 16px; font-weight: 800; margin-top: 3px; color: #0f172a; }
+    .s52-pdf-card.hero .s52-pdf-value { color: #fff; }
+    .s52-pdf-hint { font-size: 9px; color: #94a3b8; margin-top: 2px; }
+    .s52-pdf-card.hero .s52-pdf-hint { color: #d1fae5; }
+    .s52-pdf-progress { font-size: 11px; color: #334155; margin: 10px 0 12px; }
+    #s52-pdf-grid { display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr); }
+    #s52-pdf-grid .s52-week-card { height: 54px; border: 1.5px solid #334155; border-radius: 8px; background: #fff; cursor: default; }
+    #s52-pdf-grid .s52-week-card.done { background: #a7f3d0; border-color: #059669; }
+    #s52-pdf-grid .s52-week-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #334155; }
+    #s52-pdf-grid .s52-week-amount { font-size: 14px; font-weight: 800; color: #0f172a; }
+    #s52-pdf-grid .s52-week-card.done .s52-week-amount { color: #064e3b; }
+    #s52-pdf-grid .s52-week-acc { font-size: 7.5px; font-weight: 600; color: #64748b; }
+    #s52-pdf-grid .s52-week-card.done .s52-week-acc { color: #065f46; }
+
+    .s52-seg-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--s52-submuted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .s52-seg-btn.active {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.35);
+    }
   </style>
 </head>
 <body>
 
-  <header class="sticky-header">
-    <div class="container">
-      <div class="header-top-row">
-        <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Tracker Financiero</span>
-        <div class="header-actions-group">
-          <button class="global-undo-btn" id="btn-undo-movement" onclick="undoLastGlobalMovement()" title="Deshacer último gasto/movimiento">
-            ↩ Deshacer Gasto
-          </button>
-          <button class="theme-toggle-btn" onclick="toggleTheme()">
-            <span id="theme-icon">🌙</span> <span id="theme-text">Modo Oscuro</span>
-          </button>
+  <div id="main-tracker-wrapper">
+    <header class="sticky-header">
+      <div class="container">
+        <div class="header-top-row">
+          <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Tracker Financiero</span>
+          <div class="header-actions-group">
+            <button class="savings-nav-btn" onclick="openSavings52Page()">
+              🐷 Reto 52 Semanas
+            </button>
+            <button class="global-undo-btn" id="btn-undo-movement" onclick="undoLastGlobalMovement()" title="Deshacer último gasto/movimiento">
+              ↩ Deshacer Gasto
+            </button>
+            <button class="theme-toggle-btn" onclick="toggleTheme()">
+              <span id="theme-icon">🌙</span> <span id="theme-text">Modo Oscuro</span>
+            </button>
+          </div>
         </div>
-      </div>
-      <div class="header-grid-minimal">
-        <div class="stat-card-quarter">
-          <label for="quarter-select">Trimestre</label>
-          <select id="quarter-select" onchange="changeQuarter(this.value)">
-            <option value="Q1">Ene - Feb - Mar (Q1)</option>
-            <option value="Q2">Abr - May - Jun (Q2)</option>
-            <option value="Q3">Jul - Ago - Sep (Q3)</option>
-            <option value="Q4">Oct - Nov - Dic (Q4)</option>
-          </select>
-        </div>
+        <div class="header-grid-minimal">
+          <div class="stat-card-mode">
+            <label for="view-mode-select">Modo</label>
+            <select id="view-mode-select" onchange="changeViewMode(this.value)">
+              <option value="quarter">Trimestre</option>
+              <option value="month">Mes</option>
+            </select>
+          </div>
 
-        <div class="stat-card-income">
-          <label>INGRESO (€)</label>
-          <div class="income-row">
-            <input type="number" inputmode="decimal" step="any" class="income-input-editable" id="income-input-editable" onchange="updateIncomeDirectly(this.value)">
-            <div class="income-actions">
-              <button class="btn-undo" id="btn-undo" onclick="undoIncomeChange()" title="Deshacer cambio de ingreso" disabled>↩</button>
-              <button class="btn-add-income" onclick="openIncomeModal()">+</button>
+          <div class="stat-card-quarter">
+            <label for="period-select" id="period-label">Trimestre</label>
+            <select id="period-select" onchange="changePeriod(this.value)"></select>
+          </div>
+
+          <div class="stat-card-income">
+            <label>INGRESO (€)</label>
+            <div class="income-row">
+              <input type="number" inputmode="decimal" step="any" class="income-input-editable" id="income-input-editable" onchange="updateIncomeDirectly(this.value)">
+              <div class="income-actions">
+                <button class="btn-undo" id="btn-undo" onclick="undoIncomeChange()" title="Deshacer cambio de ingreso" disabled>↩</button>
+                <button class="btn-add-income" onclick="openIncomeModal()">+</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
+    </header>
+
+    <main class="container">
+      <section class="global-summary-card">
+        <div style="border:none; padding:0; background:transparent;">
+          <span style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 2px; display: block;">Capital Inicial (€)</span>
+          <input type="number" inputmode="decimal" step="any" id="initial-cap-input" style="width: 100%; background: transparent; border: none; color: var(--text-main); font-size: 1.05rem; font-weight: 700; outline: none;" onchange="updateInitialCap(this.value)">
+        </div>
+        <div style="border:none; padding:0; background:transparent;">
+          <span style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 2px; display: block;">SALDO TOTAL (€)</span>
+          <input type="number" inputmode="decimal" step="any" id="bank-balance-input" readonly style="width: 100%; background: transparent; border: none; color: var(--text-main); font-size: 1.05rem; font-weight: 700; outline: none;">
+        </div>
+        
+        <div class="global-summary-item full-width">
+          <span>Gasto Excedido (Límite Superado):</span>
+          <strong id="total-global-spent">0,00 €</strong>
+        </div>
+
+        <div class="accounts-section">
+          <div class="accounts-header">
+            <span>Cuentas BANCARIAS</span>
+            <div class="accounts-btn-group">
+              <button class="btn-transfer-account" onclick="openTransferModal()">🔄 Transferir</button>
+              <button class="btn-add-account" onclick="addAccount()">+ Añadir</button>
+            </div>
+          </div>
+          <div class="accounts-grid" id="accounts-grid-container"></div>
+        </div>
+      </section>
+
+      <section class="percentage-bar-container">
+        <div class="percentage-header">
+          <span>Distribución Porcentual</span>
+          <span id="percentage-status-text" class="pct-status-badge">100% asignado</span>
+        </div>
+        <div class="progress-outer">
+          <div id="percentage-progress" class="progress-inner status-ok-bar" style="width: 100%;"></div>
+        </div>
+      </section>
+
+      <section id="categories-container" class="categories-grid"></section>
+
+      <section class="actions-bar">
+        <button class="btn-main" onclick="openAddCatModal()">+ Añadir Categoría</button>
+        
+        <div class="export-group">
+          <button class="btn-secondary" onclick="exportToCSV()">📊 Exportar CSV</button>
+          <button class="btn-secondary" onclick="exportToPDF()">📄 Abrir / Guardar PDF</button>
+        </div>
+
+        <button class="btn-danger-outline" onclick="resetCurrentPeriodData()">Restablecer Trimestre Actual</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- SEGUNDA PÁGINA: RETO DE AHORRO DE 52 SEMANAS -->
+  <div id="savings-52-page">
+    <div id="s52-toast" style="position:fixed; bottom:20px; right:20px; z-index:960; display:none; background:#0f172a; color:#fff; font-size:0.875rem; font-weight:500; padding:12px 16px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.2); align-items:center; gap:8px;">
+      <span style="color:#34d399;">✔</span> <span id="s52-toast-msg"></span>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="global-summary-card">
-      <div style="border:none; padding:0; background:transparent;">
-        <span style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 2px; display: block;">Capital Inicial (€)</span>
-        <input type="number" inputmode="decimal" step="any" id="initial-cap-input" style="width: 100%; background: transparent; border: none; color: var(--text-main); font-size: 1.05rem; font-weight: 700; outline: none;" onchange="updateInitialCap(this.value)">
+    <div id="s52-confirm-modal" style="position:fixed; inset:0; background:rgba(15,23,42,0.5); backdrop-filter:blur(4px); z-index:960; display:none; align-items:center; justify-content:center; padding:16px;">
+      <div style="background:var(--s52-surface); border-radius:16px; max-width:440px; width:100%; padding:24px; box-shadow:0 20px 35px rgba(0,0,0,0.2); border:1px solid var(--s52-border);">
+        <h3 style="font-size:1.125rem; font-weight:700; color:var(--s52-heading); margin-bottom:8px;">¿Reiniciar progreso?</h3>
+        <p style="color:var(--s52-submuted); font-size:0.875rem; margin-bottom:24px;">Se desmarcarán todos los bloques. Esta acción no se puede deshacer.</p>
+        <div style="display:flex; justify-content:flex-end; gap:12px;">
+          <button id="s52-modal-cancel" style="padding:8px 16px; border-radius:12px; font-size:0.875rem; font-weight:500; color:var(--s52-submuted); background:transparent; border:none; cursor:pointer;">Cancelar</button>
+          <button id="s52-modal-confirm" style="padding:8px 16px; border-radius:12px; font-size:0.875rem; font-weight:500; background:#dc2626; color:#fff; border:none; cursor:pointer;">Sí, reiniciar</button>
+        </div>
       </div>
-      <div style="border:none; padding:0; background:transparent;">
-        <span style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 2px; display: block;">SALDO TOTAL (€)</span>
-        <input type="number" inputmode="decimal" step="any" id="bank-balance-input" readonly style="width: 100%; background: transparent; border: none; color: var(--text-main); font-size: 1.05rem; font-weight: 700; outline: none;">
-      </div>
-      
-      <div class="global-summary-item full-width">
-        <span>Gasto Excedido (Límite Superado):</span>
-        <strong id="total-global-spent">0,00 €</strong>
-      </div>
+    </div>
 
-      <div class="accounts-section">
-        <div class="accounts-header">
-          <span>Cuentas BANCARIAS</span>
-          <div class="accounts-btn-group">
-            <button class="btn-transfer-account" onclick="openTransferModal()">🔄 Transferir</button>
-            <button class="btn-add-account" onclick="addAccount()">+ Añadir</button>
+    <header style="background:var(--s52-surface); border-bottom:1px solid var(--s52-border); position:sticky; top:0; z-index:30;">
+      <div style="max-width:1152px; margin:0 auto; padding:0 16px; height:64px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <button onclick="closeSavings52Page()" style="padding:7px 11px; border-radius:10px; font-size:0.78rem; font-weight:700; background:var(--s52-seg-bg); color:var(--s52-text); border:1px solid var(--s52-border); cursor:pointer; white-space:nowrap;">← Volver</button>
+          <div style="min-width:0;">
+            <h1 style="font-size:1rem; font-weight:700; color:var(--s52-text); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🐷 Reto de Ahorro</h1>
+            <p style="font-size:0.72rem; color:var(--s52-muted);">Planificador progresivo</p>
           </div>
         </div>
-        <div class="accounts-grid" id="accounts-grid-container"></div>
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <button id="s52-btn-reset-header" style="padding:6px 8px; border-radius:8px; font-size:0.75rem; font-weight:500; color:var(--s52-muted); background:transparent; border:none; cursor:pointer;">↺ Reiniciar</button>
+          <button id="s52-btn-download-top" style="padding:8px 12px; border-radius:8px; font-size:0.75rem; font-weight:600; background:#0f172a; color:#fff; border:1px solid #334155; cursor:pointer; white-space:nowrap;">⬇ Descargar PDF</button>
+        </div>
       </div>
-    </section>
+    </header>
 
-    <section class="percentage-bar-container">
-      <div class="percentage-header">
-        <span>Distribución Porcentual</span>
-        <span id="percentage-status-text" class="pct-status-badge">100% asignado</span>
+    <main style="flex-grow:1; max-width:1152px; width:100%; margin:0 auto; padding:24px 16px;">
+      <section style="background:var(--s52-surface); border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.05); border:1px solid var(--s52-border); padding:20px; margin-bottom:24px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:8px;">
+          <h2 style="font-size:1rem; font-weight:700; color:var(--s52-heading);">Configura tu Plan de Ahorro</h2>
+          <span style="font-size:0.75rem; font-weight:500; padding:4px 10px; border-radius:9999px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; white-space:nowrap;">Guardado automático</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+          <div>
+            <label for="s52-baseAmount" style="display:block; font-size:0.72rem; font-weight:600; color:var(--s52-submuted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Monto Base (Incremento)</label>
+            <input type="number" id="s52-baseAmount" min="0.5" step="0.5" value="4" style="width:100%; padding:10px 12px; background:var(--s52-field); border:1px solid var(--s52-border); border-radius:12px; color:var(--s52-text); font-weight:600;">
+            <p style="font-size:11px; color:var(--s52-hint); margin-top:4px;">Ej: €1, €2, €5 por nivel</p>
+          </div>
+          <div>
+            <label for="s52-currency" style="display:block; font-size:0.72rem; font-weight:600; color:var(--s52-submuted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Moneda</label>
+            <select id="s52-currency" style="width:100%; padding:10px 12px; background:var(--s52-field); border:1px solid var(--s52-border); border-radius:12px; color:var(--s52-text); font-weight:500;">
+              <option value="EUR" selected>EUR (€) - Euro</option>
+              <option value="USD">USD ($) - Dólar</option>
+              <option value="MXN">MXN ($) - Peso Mex.</option>
+              <option value="COP">COP ($) - Peso Col.</option>
+              <option value="ARS">ARS ($) - Peso Arg.</option>
+              <option value="GBP">GBP (£) - Libra</option>
+            </select>
+          </div>
+          <div>
+            <label for="s52-totalWeeks" style="display:block; font-size:0.72rem; font-weight:600; color:var(--s52-submuted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Duración (Semanas)</label>
+            <input type="number" id="s52-totalWeeks" min="1" max="156" value="52" style="width:100%; padding:10px 12px; background:var(--s52-field); border:1px solid var(--s52-border); border-radius:12px; color:var(--s52-text); font-weight:600;">
+            <p style="font-size:11px; color:var(--s52-hint); margin-top:4px;">1 año = 52 semanas</p>
+          </div>
+          <div>
+            <label for="s52-startDate" style="display:block; font-size:0.72rem; font-weight:600; color:var(--s52-submuted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Fecha de Inicio (Opcional)</label>
+            <input type="date" id="s52-startDate" style="width:100%; padding:10px 12px; background:var(--s52-field); border:1px solid var(--s52-border); border-radius:12px; color:var(--s52-text); font-weight:500;">
+            <p style="font-size:11px; color:var(--s52-hint); margin-top:4px;">Calcula fechas exactas</p>
+          </div>
+          <div>
+            <span style="display:block; font-size:0.72rem; font-weight:600; color:var(--s52-submuted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Orden de Ahorro</span>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--s52-seg-bg); padding:4px; border-radius:12px; border:1px solid var(--s52-border);">
+              <button type="button" id="s52-btn-asc" class="s52-seg-btn">↗ Subiendo</button>
+              <button type="button" id="s52-btn-desc" class="s52-seg-btn">↘ Bajando</button>
+            </div>
+            <p id="s52-direction-hint" style="font-size:11px; color:var(--s52-hint); margin-top:4px;"></p>
+          </div>
+        </div>
+      </section>
+
+      <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:14px; margin-bottom:24px;">
+        <div style="background:linear-gradient(135deg, #059669, #047857); border-radius:16px; padding:18px; color:#fff; box-shadow:0 4px 10px rgba(5,150,105,0.2);">
+          <span style="font-size:0.72rem; font-weight:500; color:#d1fae5; text-transform:uppercase; letter-spacing:0.05em;">Meta Total Final</span>
+          <div id="s52-summary-total" style="font-size:1.6rem; font-weight:800; margin-top:8px;">—</div>
+          <p id="s52-summary-weeks-label" style="font-size:0.75rem; color:#d1fae5; margin-top:4px;"></p>
+        </div>
+        <div style="background:var(--s52-surface); border-radius:16px; padding:18px; border:1px solid var(--s52-border);">
+          <span style="font-size:0.72rem; font-weight:600; color:var(--s52-muted); text-transform:uppercase; letter-spacing:0.05em;">Promedio Semanal</span>
+          <div id="s52-summary-avg" style="font-size:1.35rem; font-weight:700; color:var(--s52-heading); margin-top:8px;">—</div>
+          <p style="font-size:0.75rem; color:var(--s52-hint); margin-top:4px;">Media por semana</p>
+        </div>
+        <div style="background:var(--s52-surface); border-radius:16px; padding:18px; border:1px solid var(--s52-border);">
+          <span style="font-size:0.72rem; font-weight:600; color:var(--s52-muted); text-transform:uppercase; letter-spacing:0.05em;">Aporte Mínimo</span>
+          <div id="s52-summary-min" style="font-size:1.35rem; font-weight:700; color:var(--s52-heading); margin-top:8px;">—</div>
+          <p id="s52-summary-min-week" style="font-size:0.75rem; color:var(--s52-hint); margin-top:4px;"></p>
+        </div>
+        <div style="background:var(--s52-surface); border-radius:16px; padding:18px; border:1px solid var(--s52-border);">
+          <span style="font-size:0.72rem; font-weight:600; color:var(--s52-muted); text-transform:uppercase; letter-spacing:0.05em;">Aporte Máximo</span>
+          <div id="s52-summary-max" style="font-size:1.35rem; font-weight:700; color:var(--s52-heading); margin-top:8px;">—</div>
+          <p id="s52-summary-max-week" style="font-size:0.75rem; color:var(--s52-hint); margin-top:4px;"></p>
+        </div>
+      </section>
+
+      <section style="background:var(--s52-surface); border-radius:16px; padding:18px; border:1px solid var(--s52-border); margin-bottom:24px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <div>
+            <h3 style="font-size:0.875rem; font-weight:700; color:var(--s52-heading); display:flex; align-items:center; gap:8px;">
+              Tu Progreso Actual <span id="s52-progress-badge" style="font-size:0.75rem; font-weight:600; padding:2px 8px; border-radius:6px; background:var(--s52-seg-bg); color:var(--s52-submuted);">0%</span>
+            </h3>
+            <p style="font-size:0.75rem; color:var(--s52-muted);">Toca un bloque conforme vayas guardando el dinero.</p>
+          </div>
+          <div>
+            <span style="font-size:0.75rem; color:var(--s52-muted);">Llevas ahorrado: </span>
+            <span id="s52-current-saved-amount" style="font-size:1rem; font-weight:800; color:#059669;">€0</span>
+            <span style="font-size:0.75rem; color:var(--s52-hint);"> / <span id="s52-target-saved-amount">—</span></span>
+          </div>
+        </div>
+        <div style="width:100%; height:14px; background:var(--s52-seg-bg); border-radius:9999px; overflow:hidden; padding:2px; border:1px solid var(--s52-border);">
+          <div id="s52-progress-bar" style="height:100%; background:linear-gradient(90deg, #10b981, #34d399); border-radius:9999px; width:0%; transition:width .4s ease;"></div>
+        </div>
+      </section>
+
+      <section style="background:var(--s52-surface); border-radius:16px; border:1px solid var(--s52-border); padding:20px; margin-bottom:24px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="font-size:1rem; font-weight:700; color:var(--s52-heading);">🧾 Planificación de ahorro</h2>
+            <p style="font-size:0.75rem; color:var(--s52-muted);">Toca un bloque para marcarlo en verde. La cifra pequeña es el total acumulado hasta esa semana.</p>
+          </div>
+          <button id="s52-btn-download" style="padding:10px 16px; border-radius:12px; font-size:0.875rem; font-weight:600; background:#0f172a; color:#fff; border:1px solid #334155; cursor:pointer; white-space:nowrap;">⬇ Descargar PDF</button>
+        </div>
+        <div id="s52-app-grid" class="s52-week-grid"></div>
+      </section>
+    </main>
+
+    <div id="s52-pdf-capture">
+      <div id="s52-pdf-sheet">
+        <div class="s52-ph-kicker">Planificador</div>
+        <div class="s52-ph-title">Reto de Ahorro Semanal</div>
+        <div class="s52-ph-sub" id="s52-pdf-subtitle"></div>
+        <div class="s52-ph-rule"></div>
+        <div class="s52-pdf-cards">
+          <div class="s52-pdf-card hero">
+            <div class="s52-pdf-label">Cantidad total</div>
+            <div class="s52-pdf-value" id="s52-pdf-total">—</div>
+            <div class="s52-pdf-hint" id="s52-pdf-total-hint"></div>
+          </div>
+          <div class="s52-pdf-card">
+            <div class="s52-pdf-label">Ingreso mínimo</div>
+            <div class="s52-pdf-value" id="s52-pdf-min">—</div>
+            <div class="s52-pdf-hint" id="s52-pdf-min-week"></div>
+          </div>
+          <div class="s52-pdf-card">
+            <div class="s52-pdf-label">Ingreso máximo</div>
+            <div class="s52-pdf-value" id="s52-pdf-max">—</div>
+            <div class="s52-pdf-hint" id="s52-pdf-max-week"></div>
+          </div>
+          <div class="s52-pdf-card">
+            <div class="s52-pdf-label">Ingreso semanal</div>
+            <div class="s52-pdf-value" id="s52-pdf-avg">—</div>
+            <div class="s52-pdf-hint">Promedio por semana</div>
+          </div>
+        </div>
+        <div class="s52-pdf-progress" id="s52-pdf-progress"></div>
+        <div id="s52-pdf-grid" class="s52-week-grid"></div>
       </div>
-      <div class="progress-outer">
-        <div id="percentage-progress" class="progress-inner status-ok-bar" style="width: 100%;"></div>
-      </div>
-    </section>
-
-    <section id="categories-container" class="categories-grid"></section>
-
-    <section class="actions-bar">
-      <button class="btn-main" onclick="openAddCatModal()">+ Añadir Categoría</button>
-      
-      <div class="export-group">
-        <button class="btn-secondary" onclick="exportToCSV()">📊 Exportar CSV</button>
-        <button class="btn-secondary" onclick="exportToPDF()">📄 Abrir / Guardar PDF</button>
-      </div>
-
-      <button class="btn-danger-outline" onclick="resetCurrentQuarterData()">Restablecer Trimestre Actual</button>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <!-- MODAL TRANSFERENCIAS ENTRE CUENTAS -->
   <div id="transfer-modal" class="modal-overlay" style="display: none;">
@@ -1158,6 +1457,8 @@
 
   <script>
     const QUARTER_ORDER = ["Q1", "Q2", "Q3", "Q4"];
+    const MONTH_ORDER = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12"];
+    const MONTH_NAMES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
     function defaultAccounts() {
       return [
@@ -1170,7 +1471,7 @@
       ];
     }
 
-    function createEmptyQuarter() {
+    function createEmptyPeriodData() {
       const q = {
         income: 0,
         initialCapital: 0,
@@ -1191,12 +1492,20 @@
 
     let state = {
       theme: "dark",
+      viewMode: "quarter",
       activeQuarter: "Q1",
+      activeMonth: "M1",
       quarters: {
-        Q1: createEmptyQuarter(),
-        Q2: createEmptyQuarter(),
-        Q3: createEmptyQuarter(),
-        Q4: createEmptyQuarter()
+        Q1: createEmptyPeriodData(),
+        Q2: createEmptyPeriodData(),
+        Q3: createEmptyPeriodData(),
+        Q4: createEmptyPeriodData()
+      },
+      months: {
+        M1: createEmptyPeriodData(), M2: createEmptyPeriodData(), M3: createEmptyPeriodData(),
+        M4: createEmptyPeriodData(), M5: createEmptyPeriodData(), M6: createEmptyPeriodData(),
+        M7: createEmptyPeriodData(), M8: createEmptyPeriodData(), M9: createEmptyPeriodData(),
+        M10: createEmptyPeriodData(), M11: createEmptyPeriodData(), M12: createEmptyPeriodData()
       }
     };
 
@@ -1251,28 +1560,22 @@
     }
 
     function calculateAutoBankBalance(qData) {
-      let totalMainBalance = 0;
-      const allowedNames = ["banco", "revolut", "revolut ahorros", "revolut ahorro"];
-
-      qData.accounts.forEach(acc => {
-        const cleanName = (acc.name || "").trim().toLowerCase();
-        if (allowedNames.includes(cleanName)) {
-          totalMainBalance += calculateAccountBalance(acc, qData);
-        }
-      });
-      return totalMainBalance;
+      if (!qData || !Array.isArray(qData.accounts)) return 0;
+      return qData.accounts.reduce((sum, acc) => sum + calculateAccountBalance(acc, qData), 0);
     }
 
-    function syncFutureQuarters(changedQuarterKey) {
-      const startIdx = QUARTER_ORDER.indexOf(changedQuarterKey);
+    function syncFuturePeriods(changedKey) {
+      const order = state.viewMode === 'quarter' ? QUARTER_ORDER : MONTH_ORDER;
+      const containerObj = state.viewMode === 'quarter' ? state.quarters : state.months;
+      const startIdx = order.indexOf(changedKey);
       if (startIdx === -1) return;
 
-      for (let i = startIdx; i < QUARTER_ORDER.length - 1; i++) {
-        const currentKey = QUARTER_ORDER[i];
-        const nextKey = QUARTER_ORDER[i + 1];
+      for (let i = startIdx; i < order.length - 1; i++) {
+        const currentKey = order[i];
+        const nextKey = order[i + 1];
         
-        const currentData = state.quarters[currentKey];
-        const nextData = state.quarters[nextKey];
+        const currentData = containerObj[currentKey];
+        const nextData = containerObj[nextKey];
 
         if (currentData && nextData) {
           const finalBalance = calculateAutoBankBalance(currentData);
@@ -1284,31 +1587,29 @@
 
     function migrateData(parsed) {
       if (!parsed) return;
-      
-      const legacySaved = localStorage.getItem('quarterly_tracker_multi_q_v8');
-      const dataToUse = parsed.quarters ? parsed : (legacySaved ? JSON.parse(legacySaved) : null);
-
-      if (dataToUse && dataToUse.quarters) {
-        state = dataToUse;
-        QUARTER_ORDER.forEach(q => {
-          if (state.quarters[q]) {
-            if (!state.quarters[q].accounts) {
-              state.quarters[q].accounts = defaultAccounts();
-            }
-          }
-        });
+      if (parsed.quarters) {
+        state = Object.assign(state, parsed);
       }
+      if (!state.months) {
+        state.months = {
+          M1: createEmptyPeriodData(), M2: createEmptyPeriodData(), M3: createEmptyPeriodData(),
+          M4: createEmptyPeriodData(), M5: createEmptyPeriodData(), M6: createEmptyPeriodData(),
+          M7: createEmptyPeriodData(), M8: createEmptyPeriodData(), M9: createEmptyPeriodData(),
+          M10: createEmptyPeriodData(), M11: createEmptyPeriodData(), M12: createEmptyPeriodData()
+        };
+      }
+      if (!state.viewMode) state.viewMode = "quarter";
     }
 
     function init() {
-      const saved = localStorage.getItem('quarterly_tracker_multi_q_v9');
+      const saved = localStorage.getItem('quarterly_tracker_multi_q_v11');
       if (saved) {
         try { 
           const parsed = JSON.parse(saved);
           migrateData(parsed);
         } catch (e) {}
       } else {
-        const legacy = localStorage.getItem('quarterly_tracker_multi_q_v8');
+        const legacy = localStorage.getItem('quarterly_tracker_multi_q_v10') || localStorage.getItem('quarterly_tracker_multi_q_v9') || localStorage.getItem('quarterly_tracker_multi_q_v8');
         if (legacy) {
           try {
             const parsedLegacy = JSON.parse(legacy);
@@ -1318,32 +1619,56 @@
       }
 
       if (!state.theme) state.theme = "dark";
+      if (!state.viewMode) state.viewMode = "quarter";
       if (!state.activeQuarter) state.activeQuarter = "Q1";
+      if (!state.activeMonth) state.activeMonth = "M1";
       
       applyTheme();
       saveState();
       render();
     }
 
-    function getCurrentQuarterData() {
-      if (!state.quarters[state.activeQuarter]) {
-        state.quarters[state.activeQuarter] = createEmptyQuarter();
+    function openSavings52Page() {
+      applyTheme();
+      document.getElementById('main-tracker-wrapper').style.display = 'none';
+      document.getElementById('savings-52-page').classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function closeSavings52Page() {
+      document.getElementById('savings-52-page').classList.remove('active');
+      document.getElementById('main-tracker-wrapper').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    function getCurrentPeriodKey() {
+      return state.viewMode === 'quarter' ? state.activeQuarter : state.activeMonth;
+    }
+
+    function getCurrentPeriodData() {
+      const container = state.viewMode === 'quarter' ? state.quarters : state.months;
+      const key = getCurrentPeriodKey();
+      if (!container[key]) {
+        container[key] = createEmptyPeriodData();
       }
-      if (!state.quarters[state.activeQuarter].accounts) {
-        state.quarters[state.activeQuarter].accounts = defaultAccounts();
+      if (!container[key].accounts) {
+        container[key].accounts = defaultAccounts();
       }
-      return state.quarters[state.activeQuarter];
+      return container[key];
     }
 
     function applyTheme() {
       const metaTheme = document.querySelector('meta[name="theme-color"]');
+      const s52Page = document.getElementById("savings-52-page");
       if (state.theme === "light") {
         document.body.classList.add("light-theme");
+        if (s52Page) s52Page.classList.add("light-theme");
         document.getElementById("theme-icon").textContent = "☀";
         document.getElementById("theme-text").textContent = "Modo Claro";
         if (metaTheme) metaTheme.setAttribute('content', '#f1f5f9');
       } else {
         document.body.classList.remove("light-theme");
+        if (s52Page) s52Page.classList.remove("light-theme");
         document.getElementById("theme-icon").textContent = "🌙";
         document.getElementById("theme-text").textContent = "Modo Oscuro";
         if (metaTheme) metaTheme.setAttribute('content', '#0f172a');
@@ -1357,55 +1682,82 @@
     }
 
     function saveState() {
-      localStorage.setItem('quarterly_tracker_multi_q_v9', JSON.stringify(state));
-      localStorage.setItem('quarterly_tracker_multi_q_v8', JSON.stringify(state));
+      localStorage.setItem('quarterly_tracker_multi_q_v11', JSON.stringify(state));
     }
 
-    function changeQuarter(val) {
-      state.activeQuarter = val;
+    function changeViewMode(mode) {
+      state.viewMode = mode;
       sessionIncomeHistory = [];
       movementHistoryStack = [];
       saveState();
       render();
     }
 
-    function resetCurrentQuarterData() {
-      if (confirm(`¿Restablecer datos del trimestre ${state.activeQuarter}?`)) {
-        const qData = getCurrentQuarterData();
-        
-        // Clonamos profundamente el estado completo del trimestre antes de limpiarlo para permitir restaurarlo por completo
-        const quarterSnapshot = JSON.parse(JSON.stringify(qData));
-        movementHistoryStack.push({ type: 'full-quarter-reset', quarterKey: state.activeQuarter, snapshot: quarterSnapshot });
+    function changePeriod(val) {
+      if (state.viewMode === 'quarter') {
+        state.activeQuarter = val;
+      } else {
+        state.activeMonth = val;
+      }
+      sessionIncomeHistory = [];
+      movementHistoryStack = [];
+      saveState();
+      render();
+    }
 
-        state.quarters[state.activeQuarter] = createEmptyQuarter();
+    function resetCurrentPeriodData() {
+      const currentKey = getCurrentPeriodKey();
+      const labelName = state.viewMode === 'quarter' ? `Trimestre ${currentKey}` : `Mes ${MONTH_NAMES[parseInt(currentKey.replace('M','')) - 1]}`;
+      
+      if (confirm(`¿Borrar todos los gastos y movimientos de ${labelName} manteniendo los nombres y porcentajes de las categorías?`)) {
+        const qData = getCurrentPeriodData();
+        const periodSnapshot = JSON.parse(JSON.stringify(qData));
+        
+        movementHistoryStack.push({ type: 'full-period-reset', viewMode: state.viewMode, periodKey: currentKey, snapshot: periodSnapshot });
+
+        qData.income = 0;
+        qData.categories.forEach(cat => {
+          cat.movements = [];
+          cat.customNote = "";
+        });
+        qData.bankBalance = calculateAutoBankBalance(qData);
         sessionIncomeHistory = [];
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(currentKey);
         saveState();
         render();
       }
     }
 
-    function pushIncomeToSessionHistory(val) {
-      sessionIncomeHistory.push(val);
+    function pushIncomeToSessionHistory(entry) {
+      if (typeof entry === 'number') {
+        sessionIncomeHistory.push({ prevIncome: entry, catId: null, movId: null, addedAmount: 0 });
+      } else {
+        sessionIncomeHistory.push(entry);
+      }
     }
 
     function updateIncomeDirectly(val) {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const numVal = sanitizeFloat(val);
       const newIncome = parseFloat(numVal.toFixed(2));
       
       if (qData.income !== newIncome) {
-        pushIncomeToSessionHistory(qData.income || 0);
+        pushIncomeToSessionHistory({
+          prevIncome: qData.income || 0,
+          catId: null,
+          movId: null,
+          addedAmount: 0
+        });
         qData.income = newIncome;
         qData.bankBalance = calculateAutoBankBalance(qData);
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(getCurrentPeriodKey());
         saveState();
         render();
       }
     }
 
     function openIncomeModal() {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       document.getElementById('income-add-input').value = '';
       
       const accSelect = document.getElementById('income-account-select');
@@ -1425,13 +1777,13 @@
       const addVal = sanitizeFloat(input.value);
       
       if (addVal > 0) {
-        const qData = getCurrentQuarterData();
+        const qData = getCurrentPeriodData();
         const targetAcc = qData.accounts.find(a => a.id === targetAccountId);
         const isMintos = targetAcc && targetAcc.name.trim().toLowerCase().includes('mintos');
+        const prevIncome = qData.income || 0;
 
         if (!isMintos) {
-          pushIncomeToSessionHistory(qData.income || 0);
-          qData.income = (qData.income || 0) + addVal;
+          qData.income = prevIncome + addVal;
 
           let incCat = qData.categories.find(c => c.type === 'income');
           if (!incCat) {
@@ -1446,15 +1798,29 @@
             qData.categories.push(incCat);
           }
 
+          const movId = 'm-' + Date.now();
           const newMov = {
-            id: 'm-' + Date.now(),
+            id: movId,
             type: '+',
             amount: addVal,
             desc: 'Ingreso rápido',
             accountId: targetAccountId
           };
           incCat.movements.push(newMov);
-          movementHistoryStack.push({ catId: incCat.id, movId: newMov.id });
+
+          pushIncomeToSessionHistory({
+            prevIncome: prevIncome,
+            catId: incCat.id,
+            movId: movId,
+            addedAmount: addVal,
+            affectsIncome: true
+          });
+
+          movementHistoryStack.push({
+            catId: incCat.id,
+            movId: movId,
+            linkedIncomeDelta: addVal
+          });
         } else {
           let mintosCat = qData.categories.find(c => c.id === 'cat-mintos-direct');
           if (!mintosCat) {
@@ -1469,19 +1835,29 @@
             qData.categories.push(mintosCat);
           }
 
+          const movId = 'm-' + Date.now();
           const newMov = {
-            id: 'm-' + Date.now(),
+            id: movId,
             type: '+',
             amount: addVal,
             desc: 'Ganancia Mintos',
             accountId: targetAccountId
           };
           mintosCat.movements.push(newMov);
-          movementHistoryStack.push({ catId: mintosCat.id, movId: newMov.id });
+
+          pushIncomeToSessionHistory({
+            prevIncome: prevIncome,
+            catId: mintosCat.id,
+            movId: movId,
+            addedAmount: 0,
+            affectsIncome: false
+          });
+
+          movementHistoryStack.push({ catId: mintosCat.id, movId: movId });
         }
 
         qData.bankBalance = calculateAutoBankBalance(qData);
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(getCurrentPeriodKey());
         saveState();
         render();
       }
@@ -1490,10 +1866,23 @@
 
     function undoIncomeChange() {
       if (sessionIncomeHistory.length > 0) {
-        const qData = getCurrentQuarterData();
-        qData.income = sessionIncomeHistory.pop();
+        const qData = getCurrentPeriodData();
+        const lastInc = sessionIncomeHistory.pop();
+
+        if (lastInc.catId && lastInc.movId) {
+          const cat = qData.categories.find(c => c.id === lastInc.catId);
+          if (cat) {
+            cat.movements = cat.movements.filter(m => m.id !== lastInc.movId);
+          }
+          movementHistoryStack = movementHistoryStack.filter(item => item.movId !== lastInc.movId);
+        }
+
+        if (lastInc.affectsIncome) {
+          qData.income = Math.max(0, lastInc.prevIncome);
+        }
+
         qData.bankBalance = calculateAutoBankBalance(qData);
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(getCurrentPeriodKey());
         saveState();
         render();
       }
@@ -1504,32 +1893,34 @@
       
       const lastAction = movementHistoryStack.pop();
       
-      if (lastAction.type === 'full-quarter-reset') {
-        // Restaurar trimestre completo desde el snapshot
-        state.quarters[lastAction.quarterKey] = lastAction.snapshot;
-        state.activeQuarter = lastAction.quarterKey;
+      if (lastAction.type === 'full-period-reset') {
+        state.viewMode = lastAction.viewMode;
+        if (lastAction.viewMode === 'quarter') {
+          state.quarters[lastAction.periodKey] = lastAction.snapshot;
+          state.activeQuarter = lastAction.periodKey;
+        } else {
+          state.months[lastAction.periodKey] = lastAction.snapshot;
+          state.activeMonth = lastAction.periodKey;
+        }
         saveState();
         render();
         return;
       }
 
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       
       if (lastAction.deletedMovement) {
-        // Reinsertar un movimiento borrado individualmente
         let cat = qData.categories.find(c => c.id === lastAction.catId);
         if (!cat) {
-          // Si la categoría fue borrada también, la recreamos o la buscamos en el snapshot si existiera
           cat = { id: lastAction.catId, name: 'Categoría recuperada', percentage: 0, customNote: '', movements: [], type: 'normal', collapsed: false };
           qData.categories.push(cat);
         }
         cat.movements.push(lastAction.deletedMovement);
         qData.bankBalance = calculateAutoBankBalance(qData);
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(getCurrentPeriodKey());
         saveState();
         render();
         
-        // Desplazar la pantalla automáticamente al bloque correspondiente
         setTimeout(() => {
           const cardEl = document.querySelector(`[data-id="${lastAction.catId}"]`);
           if (cardEl) {
@@ -1546,36 +1937,40 @@
         const cat = qData.categories.find(c => c.id === lastAction.catId);
         if (cat) {
           cat.movements = cat.movements.filter(m => m.id !== lastAction.movId);
-          qData.bankBalance = calculateAutoBankBalance(qData);
-          syncFutureQuarters(state.activeQuarter);
-          saveState();
-          render();
-
-          setTimeout(() => {
-            const cardEl = document.querySelector(`[data-id="${lastAction.catId}"]`);
-            if (cardEl) {
-              cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              cardEl.style.transition = 'border-color 0.3s ease';
-              cardEl.style.borderColor = 'var(--primary)';
-              setTimeout(() => { cardEl.style.borderColor = ''; }, 1200);
-            }
-          }, 50);
         }
+        if (lastAction.linkedIncomeDelta) {
+          qData.income = Math.max(0, (qData.income || 0) - lastAction.linkedIncomeDelta);
+          sessionIncomeHistory = sessionIncomeHistory.filter(h => h.movId !== lastAction.movId);
+        }
+        qData.bankBalance = calculateAutoBankBalance(qData);
+        syncFuturePeriods(getCurrentPeriodKey());
+        saveState();
+        render();
+
+        setTimeout(() => {
+          const cardEl = document.querySelector(`[data-id="${lastAction.catId}"]`);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            cardEl.style.transition = 'border-color 0.3s ease';
+            cardEl.style.borderColor = 'var(--primary)';
+            setTimeout(() => { cardEl.style.borderColor = ''; }, 1200);
+          }
+        }, 50);
       }
     }
 
     function updateInitialCap(val) { 
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const numVal = sanitizeFloat(val);
       qData.initialCapital = parseFloat(numVal.toFixed(2)); 
       qData.bankBalance = calculateAutoBankBalance(qData);
-      syncFutureQuarters(state.activeQuarter);
+      syncFuturePeriods(getCurrentPeriodKey());
       saveState(); 
       render();
     }
 
     function addAccount() {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const newAcc = {
         id: 'acc-' + Date.now(),
         name: 'Nueva Cuenta',
@@ -1587,7 +1982,7 @@
     }
 
     function deleteAccount(accId) {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       if (qData.accounts.length <= 1) {
         alert("Debes mantener al menos una cuenta.");
         return;
@@ -1600,7 +1995,7 @@
     }
 
     function updateAccountName(accId, name) {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const acc = qData.accounts.find(a => a.id === accId);
       if (acc) {
         acc.name = name;
@@ -1611,19 +2006,19 @@
     }
 
     function updateAccountInitialBalance(accId, val) {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const acc = qData.accounts.find(a => a.id === accId);
       if (acc) {
         acc.initialBalance = sanitizeFloat(val);
         qData.bankBalance = calculateAutoBankBalance(qData);
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(getCurrentPeriodKey());
         saveState();
         render();
       }
     }
 
     function openTransferModal() {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       if (!qData.accounts || qData.accounts.length < 2) {
         alert("Necesitas tener al menos dos cuentas bancarias creadas para realizar una transferencia.");
         return;
@@ -1648,7 +2043,7 @@
     }
 
     function submitTransfer() {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const fromId = document.getElementById('transfer-from-select').value;
       const toId = document.getElementById('transfer-to-select').value;
       const amount = sanitizeFloat(document.getElementById('transfer-amount-input').value);
@@ -1705,7 +2100,7 @@
       movementHistoryStack.push({ catId: transCat.id, movId: movId2 });
 
       qData.bankBalance = calculateAutoBankBalance(qData);
-      syncFutureQuarters(state.activeQuarter);
+      syncFuturePeriods(getCurrentPeriodKey());
       saveState();
       render();
       closeTransferModal();
@@ -1733,7 +2128,7 @@
 
     function applyCustomStyleToTargetCat() {
       if (!targetStyleCatId) return;
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const cat = qData.categories.find(c => c.id === targetStyleCatId);
       if (!cat) return;
 
@@ -1761,7 +2156,7 @@
 
     function resetCatStyleToDefault() {
       if (!targetStyleCatId) return;
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const cat = qData.categories.find(c => c.id === targetStyleCatId);
       if (cat) {
         cat.bgStyle = '';
@@ -1775,7 +2170,7 @@
 
     function addCategory(type) {
       closeAddCatModal();
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const isIncome = type === 'income';
 
       let newCat = {
@@ -1798,7 +2193,7 @@
 
     function toggleCategoryCollapse(catId, event) {
       if (event) event.stopPropagation();
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const cat = qData.categories.find(c => c.id === catId);
       if (cat) {
         cat.collapsed = !cat.collapsed;
@@ -1829,7 +2224,7 @@
         ghostClass: 'sortable-ghost',
         dragClass: 'sortable-drag',
         onEnd: function (evt) {
-          const qData = getCurrentQuarterData();
+          const qData = getCurrentPeriodData();
           const movedItem = qData.categories.splice(evt.oldIndex, 1)[0];
           qData.categories.splice(evt.newIndex, 0, movedItem);
           saveState();
@@ -1837,18 +2232,78 @@
       });
     }
 
+    function refreshCalculatedNumbersOnly() {
+      const qData = getCurrentPeriodData();
+      renderPercentagesAndHeaderOnly();
+
+      let overspentTotal = 0;
+
+      qData.categories.forEach(cat => {
+        const isIncomeCat = cat.type === 'income';
+        const plusMovements = cat.movements.filter(m => m.type === '+');
+        const minusMovements = cat.movements.filter(m => m.type === '-');
+
+        const totalPlus = plusMovements.reduce((acc, m) => acc + m.amount, 0);
+        const totalSpentCat = minusMovements.reduce((acc, m) => acc + m.amount, 0);
+
+        const allocatedEUR = isIncomeCat ? totalPlus : ((qData.income || 0) * ((cat.percentage || 0) / 100));
+        const totalCatCalculated = allocatedEUR + (isIncomeCat ? 0 : totalPlus);
+        const remainingEUR = totalCatCalculated - totalSpentCat;
+
+        if (remainingEUR < 0) {
+          overspentTotal += Math.abs(remainingEUR);
+        }
+
+        const cardEl = document.querySelector(`[data-id="${cat.id}"]`);
+        if (cardEl) {
+          const summaryCells = cardEl.querySelectorAll('.cat-summary > div');
+          if (summaryCells.length >= 3) {
+            const allocStrong = summaryCells[0].querySelector('strong');
+            if (allocStrong) allocStrong.textContent = formatCurrency(allocatedEUR);
+
+            const allocTotalSpan = summaryCells[0].querySelector('.total-highlight');
+            if (allocTotalSpan) allocTotalSpan.textContent = `TOTAL: ${formatCurrency(totalCatCalculated)}`;
+
+            const remStrong = summaryCells[2].querySelector('strong');
+            if (remStrong) {
+              remStrong.textContent = formatCurrency(remainingEUR);
+              if (Math.abs(remainingEUR) < 0.005) {
+                remStrong.style.color = 'var(--orange-brand)';
+              } else if (remainingEUR < 0) {
+                remStrong.style.color = 'var(--danger)';
+              } else {
+                remStrong.style.color = 'var(--success)';
+              }
+            }
+          }
+        }
+      });
+
+      const globalSpentEl = document.getElementById('total-global-spent');
+      if (globalSpentEl) {
+        globalSpentEl.textContent = formatCurrency(overspentTotal);
+      }
+    }
+
     function updateCatPercentage(catId, val) {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const cat = qData.categories.find(c => c.id === catId);
-      if (cat) { 
-        cat.percentage = sanitizeFloat(val); 
-        saveState(); 
-        renderPercentagesAndHeaderOnly();
+      if (cat) {
+        cat.percentage = sanitizeFloat(val);
+        saveState();
+        refreshCalculatedNumbersOnly();
+      }
+    }
+
+    function handlePctKeyDown(event, inputEl) {
+      if (event.key === 'Enter' || event.keyCode === 13) {
+        event.preventDefault();
+        inputEl.blur();
       }
     }
 
     function renderPercentagesAndHeaderOnly() {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const totalPct = qData.categories
         .filter(c => c.type !== 'income' && c.id !== 'cat-mintos-direct')
         .reduce((acc, c) => acc + (c.percentage || 0), 0);
@@ -1875,18 +2330,18 @@
     }
 
     function updateCatName(catId, val) {
-      const cat = getCurrentQuarterData().categories.find(c => c.id === catId);
+      const cat = getCurrentPeriodData().categories.find(c => c.id === catId);
       if (cat) { cat.name = val; saveState(); }
     }
 
     function updateCatNote(catId, val) {
-      const cat = getCurrentQuarterData().categories.find(c => c.id === catId);
+      const cat = getCurrentPeriodData().categories.find(c => c.id === catId);
       if (cat) { cat.customNote = val; saveState(); }
     }
 
     function deleteCategory(catId) {
       if (confirm('¿Eliminar esta categoría?')) {
-        const qData = getCurrentQuarterData();
+        const qData = getCurrentPeriodData();
         const cat = qData.categories.find(c => c.id === catId);
         if (cat && cat.movements.length > 0) {
           cat.movements.forEach(m => {
@@ -1895,14 +2350,14 @@
         }
         qData.categories = qData.categories.filter(c => c.id !== catId);
         qData.bankBalance = calculateAutoBankBalance(qData);
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(getCurrentPeriodKey());
         saveState();
         render();
       }
     }
 
     function copyCatMovements(catId) {
-      const cat = getCurrentQuarterData().categories.find(c => c.id === catId);
+      const cat = getCurrentPeriodData().categories.find(c => c.id === catId);
       if (!cat || cat.movements.length === 0) {
         alert('No hay movimientos cargados en esta categoría para copiar.');
         return;
@@ -1934,7 +2389,7 @@
       if (!text.trim()) { closePasteModal(); return; }
 
       const lines = text.split('\n');
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const cat = qData.categories.find(c => c.id === targetPasteCatId);
       const defaultAccId = (qData.accounts && qData.accounts.length > 0) ? qData.accounts[0].id : '';
 
@@ -1953,7 +2408,7 @@
             trimmed = trimmed.substring(1).trim();
           }
 
-          const match = trimmed.match(/^(.*?)(?:[€$]\s*\vert{}\s+)(\d+(?:[.,]\d+)?)$/i) || trimmed.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*[€$]?$/i);
+          const match = trimmed.match(/^(.*?)(?:[€$]\s*)(\d+(?:[.,]\d+)?)$/i) || trimmed.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*[€$]?$/i);
           if (match) {
             const desc = match[1].trim() || 'Gasto importado';
             const rawAmt = match[2].replace(',', '.');
@@ -1977,7 +2432,7 @@
 
         if (addedCount > 0) {
           qData.bankBalance = calculateAutoBankBalance(qData);
-          syncFutureQuarters(state.activeQuarter);
+          syncFuturePeriods(getCurrentPeriodKey());
           saveState();
           render();
         }
@@ -1994,7 +2449,7 @@
       const accountId = form.account ? form.account.value : '';
       if (!desc || amount <= 0) return;
 
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const cat = qData.categories.find(c => c.id === catId);
       if (cat) {
         const movId = 'm-' + Date.now();
@@ -2003,7 +2458,7 @@
         movementHistoryStack.push({ catId: cat.id, movId: movId });
 
         qData.bankBalance = calculateAutoBankBalance(qData);
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(getCurrentPeriodKey());
         saveState();
         focusTargetCatId = catId;
         render();
@@ -2011,7 +2466,7 @@
     }
 
     function updateMovement(catId, movId, field, value) {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const cat = qData.categories.find(c => c.id === catId);
       if (cat) {
         const mov = cat.movements.find(m => m.id === movId);
@@ -2022,7 +2477,7 @@
           else if (field === 'accountId') mov.accountId = value;
 
           qData.bankBalance = calculateAutoBankBalance(qData);
-          syncFutureQuarters(state.activeQuarter);
+          syncFuturePeriods(getCurrentPeriodKey());
           saveState();
           render();
         }
@@ -2030,7 +2485,7 @@
     }
 
     function deleteMovement(catId, movId) {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const cat = qData.categories.find(c => c.id === catId);
       if (cat) {
         const movToDelete = cat.movements.find(m => m.id === movId);
@@ -2039,14 +2494,14 @@
         }
         cat.movements = cat.movements.filter(m => m.id !== movId);
         qData.bankBalance = calculateAutoBankBalance(qData);
-        syncFutureQuarters(state.activeQuarter);
+        syncFuturePeriods(getCurrentPeriodKey());
         saveState();
         render();
       }
     }
 
     function renderAccounts() {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       const container = document.getElementById('accounts-grid-container');
       container.innerHTML = '';
 
@@ -2074,10 +2529,29 @@
     }
 
     function render() {
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
       qData.bankBalance = calculateAutoBankBalance(qData);
 
-      document.getElementById('quarter-select').value = state.activeQuarter;
+      document.getElementById('view-mode-select').value = state.viewMode;
+      
+      const periodSelect = document.getElementById('period-select');
+      const periodLabel = document.getElementById('period-label');
+      
+      if (state.viewMode === 'quarter') {
+        periodLabel.textContent = "Trimestre";
+        periodSelect.innerHTML = `
+          <option value="Q1">Ene - Mar (Q1)</option>
+          <option value="Q2">Abr - Jun (Q2)</option>
+          <option value="Q3">Jul - Sep (Q3)</option>
+          <option value="Q4">Oct - Dic (Q4)</option>
+        `;
+        periodSelect.value = state.activeQuarter;
+      } else {
+        periodLabel.textContent = "Mes";
+        periodSelect.innerHTML = MONTH_ORDER.map((mKey, idx) => `<option value="${mKey}">${MONTH_NAMES[idx]}</option>`).join('');
+        periodSelect.value = state.activeMonth;
+      }
+
       document.getElementById('income-input-editable').value = (qData.income || 0).toFixed(2);
       
       const undoBtn = document.getElementById('btn-undo');
@@ -2171,7 +2645,7 @@
             <input type="text" class="cat-title-input" value="${escapeHtml(cat.name)}" onchange="updateCatName('${cat.id}', this.value)">
             
             <div class="pct-input-group">
-              <input type="number" inputmode="decimal" step="any" value="${formatPercentageInput(displayedPct)}" ${isIncomeCat ? 'readonly style="opacity:0.8;"' : `onchange="updateCatPercentage('${cat.id}', this.value)"`}>
+              <input type="number" inputmode="decimal" enterkeyhint="done" step="any" value="${formatPercentageInput(displayedPct)}" ${isIncomeCat ? 'readonly style="opacity:0.8;"' : `onkeydown="handlePctKeyDown(event, this)" onchange="updateCatPercentage('${cat.id}', this.value)" oninput="updateCatPercentage('${cat.id}', this.value)"`}>
               <span>%</span>
             </div>
             <button class="btn-toggle-cat" onclick="toggleCategoryCollapse('${cat.id}', event)" title="${cat.collapsed ? 'Desplegar categoría' : 'Cerrar categoría'}">
@@ -2260,17 +2734,18 @@
     }
 
     function exportToCSV() {
-      const qData = getCurrentQuarterData();
-      let csv = "Trimestre,Tipo,Categoria,Cuenta,Descripcion,Monto (EUR)\n";
+      const qData = getCurrentPeriodData();
+      const periodLabel = state.viewMode === 'quarter' ? `Trimestre ${state.activeQuarter}` : `Mes ${MONTH_NAMES[parseInt(state.activeMonth.replace('M','')) - 1]}`;
+      let csv = "Periodo,Tipo,Categoria,Cuenta,Descripcion,Monto (EUR)\n";
 
       qData.categories.forEach(cat => {
         if (cat.movements.length === 0) {
-          csv += `"${state.activeQuarter}","N/A","${cat.name}","N/A","Sin movimientos","0"\n`;
+          csv += `"${periodLabel}","N/A","${cat.name}","N/A","Sin movimientos","0"\n`;
         } else {
           cat.movements.forEach(m => {
             const accObj = qData.accounts.find(a => a.id === m.accountId);
             const accName = accObj ? accObj.name : 'General';
-            csv += `"${state.activeQuarter}","${m.type}","${cat.name}","${accName}","${m.desc}",${m.amount}\n`;
+            csv += `"${periodLabel}","${m.type}","${cat.name}","${accName}","${m.desc}",${m.amount}\n`;
           });
         }
       });
@@ -2283,10 +2758,11 @@
     function exportToPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      const qData = getCurrentQuarterData();
+      const qData = getCurrentPeriodData();
+      const periodLabel = state.viewMode === 'quarter' ? `Trimestre ${state.activeQuarter}` : `Mes ${MONTH_NAMES[parseInt(state.activeMonth.replace('M','')) - 1]}`;
 
       doc.setFontSize(16);
-      doc.text(`Tracker Financiero - Trimestre ${state.activeQuarter}`, 14, 15);
+      doc.text(`Tracker Financiero - ${periodLabel}`, 14, 15);
       
       doc.setFontSize(10);
       doc.text(`Ingresos: ${formatCurrency(qData.income)}  |  Capital Inicial: ${formatCurrency(qData.initialCapital)}  |  Saldo Total: ${formatCurrency(qData.bankBalance)}`, 14, 23);
@@ -2325,7 +2801,7 @@
       if (win) {
         win.document.write(`<iframe src="${pdfDataUri}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`);
       } else {
-        doc.save(`Tracker_${state.activeQuarter}.pdf`);
+        doc.save(`Tracker_${periodLabel.replace(/\s+/g, '_')}.pdf`);
       }
     }
 
@@ -2334,6 +2810,186 @@
     }
 
     document.addEventListener('DOMContentLoaded', init);
+
+    // Lógica de la segunda página: Reto de Ahorro de 52 Semanas
+    (function () {
+      const STORAGE_KEY = 'reto_ahorro_completo_v2';
+      const currencyConfigs = {
+        EUR: { locale: 'es-ES', currency: 'EUR' }, USD: { locale: 'en-US', currency: 'USD' },
+        MXN: { locale: 'es-MX', currency: 'MXN' }, COP: { locale: 'es-CO', currency: 'COP' },
+        ARS: { locale: 'es-AR', currency: 'ARS' }, GBP: { locale: 'en-GB', currency: 'GBP' }
+      };
+
+      let s52State = { baseAmount: 4, currency: 'EUR', totalWeeks: 52, startDate: '', direction: 'desc', completedWeeks: {} };
+      const $s = (id) => document.getElementById(id);
+
+      function formatMoney(amount) {
+        const cfg = currencyConfigs[s52State.currency] || currencyConfigs.EUR;
+        const whole = Math.abs(amount % 1) < 0.001;
+        try {
+          return new Intl.NumberFormat(cfg.locale, { style: 'currency', currency: cfg.currency,
+            minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(amount);
+        } catch (e) { return amount.toFixed(whole ? 0 : 2) + ' ' + cfg.currency; }
+      }
+
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s52State)); } catch (e) {} }
+      function load() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) s52State = { ...s52State, ...JSON.parse(raw) }; } catch (e) {} }
+
+      function toggleWeek(n) {
+        if (s52State.completedWeeks[n]) delete s52State.completedWeeks[n]; else s52State.completedWeeks[n] = true;
+        save(); render52();
+      }
+
+      function makeCard(it, isPdfCard) {
+        const card = document.createElement('div');
+        card.className = 's52-week-card' + (it.done ? ' done' : '');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-pressed', it.done ? 'true' : 'false');
+        card.innerHTML =
+          `<span class="s52-week-label">Semana ${it.week}</span>` +
+          `<span class="s52-week-amount">${formatMoney(it.amount)}</span>` +
+          `<span class="s52-week-acc">Acum. ${formatMoney(it.accumulated)}</span>`;
+        if (!isPdfCard) {
+          card.addEventListener('click', () => toggleWeek(it.week));
+        }
+        return card;
+      }
+
+      function render52() {
+        const base = Math.max(0.1, parseFloat(s52State.baseAmount) || 4);
+        const weeks = Math.min(156, Math.max(1, parseInt(s52State.totalWeeks, 10) || 52));
+        const asc = s52State.direction === 'asc';
+
+        const on = 's52-seg-btn active', off = 's52-seg-btn';
+        $s('s52-btn-asc').className = asc ? on : off;
+        $s('s52-btn-desc').className = asc ? off : on;
+        $s('s52-direction-hint').textContent = asc ? 'Empieza fácil, sube cada semana' : 'Empieza fuerte, baja cada semana';
+
+        const items = [];
+        let total = 0, saved = 0, doneCount = 0;
+        for (let i = 1; i <= weeks; i++) {
+          const amount = base * (asc ? i : (weeks - i + 1));
+          total += amount;
+          const done = !!s52State.completedWeeks[i];
+          if (done) { saved += amount; doneCount++; }
+          items.push({ week: i, amount, accumulated: total, done });
+        }
+
+        const avg = total / weeks;
+        const minWeek = asc ? 'Semana 1' : `Semana ${weeks}`;
+        const maxWeek = asc ? `Semana ${weeks}` : 'Semana 1';
+
+        $s('s52-summary-total').textContent = formatMoney(total);
+        $s('s52-summary-weeks-label').textContent = `En ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}`;
+        $s('s52-summary-avg').textContent = formatMoney(avg);
+        $s('s52-summary-min').textContent = formatMoney(base);
+        $s('s52-summary-min-week').textContent = minWeek;
+        $s('s52-summary-max').textContent = formatMoney(base * weeks);
+        $s('s52-summary-max-week').textContent = maxWeek;
+
+        const pct = total > 0 ? Math.round((saved / total) * 100) : 0;
+        $s('s52-progress-badge').textContent = `${pct}% (${doneCount}/${weeks})`;
+        $s('s52-progress-bar').style.width = pct + '%';
+        $s('s52-current-saved-amount').textContent = formatMoney(saved);
+        $s('s52-target-saved-amount').textContent = formatMoney(total);
+
+        const appGrid = $s('s52-app-grid');
+        appGrid.innerHTML = '';
+        const af = document.createDocumentFragment();
+        items.forEach((it) => af.appendChild(makeCard(it, false)));
+        appGrid.appendChild(af);
+
+        const orderText = asc ? 'Ascendente (de menor a mayor)' : 'Descendente (de mayor a menor)';
+        $s('s52-pdf-subtitle').textContent = `Plan de ${weeks} semanas • Base: ${formatMoney(base)} • Orden: ${orderText}`;
+        $s('s52-pdf-total').textContent = formatMoney(total);
+        $s('s52-pdf-total-hint').textContent = `En ${weeks} semanas`;
+        $s('s52-pdf-min').textContent = formatMoney(base);
+        $s('s52-pdf-min-week').textContent = minWeek;
+        $s('s52-pdf-max').textContent = formatMoney(base * weeks);
+        $s('s52-pdf-max-week').textContent = maxWeek;
+        $s('s52-pdf-avg').textContent = formatMoney(avg);
+        $s('s52-pdf-progress').textContent = `Progreso: ${doneCount} de ${weeks} semanas • Ahorrado ${formatMoney(saved)} de ${formatMoney(total)} (${pct}%)`;
+
+        const pdfGrid = $s('s52-pdf-grid');
+        pdfGrid.innerHTML = '';
+        const pf = document.createDocumentFragment();
+        items.forEach((it) => pf.appendChild(makeCard(it, true)));
+        pdfGrid.appendChild(pf);
+      }
+
+      function showToast(msg) {
+        $s('s52-toast-msg').textContent = msg;
+        const t = $s('s52-toast'); t.style.display = 'flex';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { t.style.display = 'none'; }, 3000);
+      }
+
+      async function deliver(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+
+      async function downloadPdf(btn) {
+        if (typeof html2pdf === 'undefined') { showToast('No se cargó el generador de PDF. Revisa tu conexión.'); return; }
+        const weeks = Math.min(156, Math.max(1, parseInt(s52State.totalWeeks, 10) || 52));
+        const original = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Generando…';
+        const capture = $s('s52-pdf-capture');
+        capture.style.opacity = '1';
+        capture.style.zIndex = '9999';
+        try {
+          const blob = await html2pdf()
+            .set({
+              margin: 0,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: [] }
+            })
+            .from($s('s52-pdf-sheet'))
+            .outputPdf('blob');
+          await deliver(blob, `reto-de-ahorro-${weeks}-semanas.pdf`);
+          showToast('PDF listo.');
+        } catch (err) {
+          showToast('No se pudo generar el PDF. Intenta de nuevo.');
+        } finally {
+          capture.style.opacity = '0';
+          capture.style.zIndex = '-1';
+          btn.disabled = false; btn.textContent = original;
+        }
+      }
+
+      $s('s52-btn-download').addEventListener('click', () => downloadPdf($s('s52-btn-download')));
+      $s('s52-btn-download-top').addEventListener('click', () => downloadPdf($s('s52-btn-download-top')));
+
+      $s('s52-baseAmount').addEventListener('input', (e) => { const v = parseFloat(e.target.value); if (!isNaN(v) && v > 0) { s52State.baseAmount = v; save(); render52(); } });
+      $s('s52-currency').addEventListener('change', (e) => { s52State.currency = e.target.value; save(); render52(); });
+      $s('s52-totalWeeks').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v) && v >= 1) { s52State.totalWeeks = Math.min(156, v); save(); render52(); } });
+      $s('s52-startDate').addEventListener('change', (e) => { s52State.startDate = e.target.value; save(); render52(); });
+      $s('s52-btn-asc').addEventListener('click', () => { s52State.direction = 'asc'; save(); render52(); });
+      $s('s52-btn-desc').addEventListener('click', () => { s52State.direction = 'desc'; save(); render52(); });
+
+      $s('s52-btn-reset-header').addEventListener('click', () => {
+        if (Object.keys(s52State.completedWeeks).length === 0) { showToast('No hay bloques marcados.'); return; }
+        $s('s52-confirm-modal').style.display = 'flex';
+      });
+      $s('s52-modal-cancel').addEventListener('click', () => { $s('s52-confirm-modal').style.display = 'none'; });
+      $s('s52-modal-confirm').addEventListener('click', () => {
+        s52State.completedWeeks = {}; save(); render52();
+        $s('s52-confirm-modal').style.display = 'none';
+        showToast('Progreso reiniciado correctamente.');
+      });
+
+      load();
+      $s('s52-baseAmount').value = s52State.baseAmount;
+      $s('s52-currency').value = s52State.currency;
+      $s('s52-totalWeeks').value = s52State.totalWeeks;
+      $s('s52-startDate').value = s52State.startDate || '';
+      render52();
+    })();
   </script>
 </body>
 </html>
