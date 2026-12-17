@@ -693,8 +693,15 @@
       color: var(--text-main);
     }
 
-    .mov-desc-input {
+    .mov-desc-wrap {
       flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mov-desc-input {
+      width: 100%;
       min-width: 0;
       background: transparent;
       border: none;
@@ -707,6 +714,13 @@
 
     .mov-desc-input:focus {
       border-bottom-color: var(--primary);
+    }
+
+    .mov-own-sub {
+      font-size: 0.65rem;
+      color: var(--orange-brand);
+      font-weight: 700;
+      line-height: 1.15;
     }
 
     .mov-amount-input {
@@ -724,6 +738,23 @@
 
     .mov-amount-input:focus {
       border-bottom-color: var(--primary);
+    }
+
+    .btn-edit-split {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: var(--primary);
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      padding: 2px 5px;
+      flex-shrink: 0;
+      line-height: 1.1;
+    }
+
+    .btn-edit-split:hover {
+      background: var(--primary);
+      color: #fff;
     }
 
     .btn-icon {
@@ -815,12 +846,6 @@
       gap: 12px;
     }
 
-    .export-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
     .btn-main {
       background: var(--primary);
       color: white;
@@ -897,6 +922,8 @@
       width: 100%;
       max-width: 360px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal-content h3 {
@@ -987,6 +1014,61 @@
 
     .modal-option-btn:hover {
       border-color: var(--primary);
+    }
+
+    .split-source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    .split-source-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .split-source-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .split-source-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .split-source-input {
+      width: 76px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .split-summary-box {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .cat-body-content {
@@ -1132,7 +1214,6 @@
     #s52-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #s52-app-grid .s52-week-card { height: 74px; }
 
-    /* Hoja del PDF: estilo original exacto para colorear bloques */
     #s52-pdf-capture { position: fixed; left: 0; top: 0; opacity: 0; pointer-events: none; z-index: -1; }
     #s52-pdf-sheet { width: 794px; height: 1120px; overflow: hidden; background: #fff; padding: 36px 40px; box-sizing: border-box; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
     .s52-ph-kicker { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #64748b; }
@@ -1265,12 +1346,7 @@
 
       <section class="actions-bar">
         <button class="btn-main" onclick="openAddCatModal()">+ Añadir Categoría</button>
-        
-        <div class="export-group">
-          <button class="btn-secondary" onclick="exportToCSV()">📊 Exportar CSV</button>
-          <button class="btn-secondary" onclick="exportToPDF()">📄 Abrir / Guardar PDF</button>
-        </div>
-
+        <button class="btn-secondary" onclick="openSplitExpenseModal()">⚡ Gasto Compartido (Tomar de Otras Categorías)</button>
         <button class="btn-danger-outline" onclick="resetCurrentPeriodData()">Restablecer Trimestre Actual</button>
       </section>
     </main>
@@ -1440,6 +1516,42 @@
     </div>
   </div>
 
+  <!-- MODAL GASTO COMPARTIDO ENTRE CATEGORÍAS -->
+  <div id="split-expense-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <h3 id="split-modal-title">⚡ Gasto Compartido entre Categorías</h3>
+
+      <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Descripción del gasto (ej. Dron):</label>
+      <input type="text" id="split-desc-input" class="modal-input" placeholder="Ej. Dron">
+
+      <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Monto total del gasto (€):</label>
+      <input type="number" inputmode="decimal" step="any" id="split-total-input" class="modal-input" placeholder="499" oninput="updateSplitSummary()">
+
+      <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Categoría donde registrar el gasto:</label>
+      <select id="split-target-cat-select" class="modal-select" onchange="renderSplitSourceRows()"></select>
+
+      <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Cuenta que paga el gasto:</label>
+      <select id="split-account-select" class="modal-select"></select>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Tomar presupuesto de otras categorías:</span>
+        <select id="split-unit-select" class="modal-select" style="width:auto; margin-bottom:0; padding:4px 8px; font-size:0.75rem;" onchange="renderSplitSourceRows()">
+          <option value="eur">En €</option>
+          <option value="pct">% de su presupuesto</option>
+        </select>
+      </div>
+
+      <div id="split-sources-list"></div>
+
+      <div class="split-summary-box" id="split-summary-box"></div>
+
+      <div class="modal-buttons">
+        <button class="btn-modal-cancel" onclick="closeSplitExpenseModal()">Cancelar</button>
+        <button class="btn-modal-submit" id="split-submit-btn" onclick="submitSplitExpense()">Registrar Gasto</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL TRANSFERENCIAS ENTRE CUENTAS -->
   <div id="transfer-modal" class="modal-overlay" style="display: none;">
     <div class="modal-content">
@@ -1584,6 +1696,7 @@
     let focusTargetCatId = null;
     let targetPasteCatId = null;
     let targetStyleCatId = null;
+    let editingSplitGroupId = null;
     let sortableInstance = null;
 
     function sanitizeFloat(val) {
@@ -1613,16 +1726,64 @@
       return (cleanNum % 1 === 0) ? cleanNum.toFixed(0) : cleanNum.toString();
     }
 
+    function getMovementAccountAmount(m) {
+      return m.amount;
+    }
+
+    function getCategoryMetrics(cat, qData) {
+      const isIncomeCat = cat.type === 'income';
+      const plusMovements = cat.movements.filter(m => m.type === '+');
+      const minusMovements = cat.movements.filter(m => m.type === '-');
+
+      const totalPlus = plusMovements.reduce((acc, m) => acc + m.amount, 0);
+
+      // En GASTADO solo sumamos movimientos normales, la parte propia ('own') y lo tomado en categorías fuente ('sourceTake').
+      // Ignoramos 'targetShare' para no volver a restar lo que ya se descontó en las otras categorías.
+      const totalSpentCat = minusMovements.reduce((acc, m) => {
+        if (m.sharedSplit && m.sharedSplit.role === 'targetShare') {
+          return acc;
+        }
+        return acc + m.amount;
+      }, 0);
+
+      const baseAllocatedEUR = isIncomeCat ? totalPlus : ((qData.income || 0) * ((cat.percentage || 0) / 100));
+      const displayedPct = isIncomeCat
+        ? ((qData.income > 0) ? ((totalPlus / qData.income) * 100) : 0)
+        : (cat.percentage || 0);
+
+      const totalCatCalculated = baseAllocatedEUR + (isIncomeCat ? 0 : totalPlus);
+      const remainingEUR = totalCatCalculated - totalSpentCat;
+
+      return {
+        isIncomeCat,
+        plusMovements,
+        minusMovements,
+        totalPlus,
+        totalSpentCat,
+        sharedCoverage: 0,
+        sharedTaken: 0,
+        allocatedEUR: baseAllocatedEUR,
+        displayedPct,
+        totalCatCalculated,
+        remainingEUR
+      };
+    }
+
     function calculateAccountBalance(acc, qData) {
       let accBalance = acc.initialBalance || 0;
       const firstAccId = (qData.accounts && qData.accounts.length > 0) ? qData.accounts[0].id : null;
 
       qData.categories.forEach(cat => {
         cat.movements.forEach(m => {
+          if (m.type === '-' && m.sharedSplit && m.sharedSplit.sourceCatId === cat.id) {
+            return;
+          }
+
           const isTargetAccount = m.accountId === acc.id || (!m.accountId && acc.id === firstAccId);
           if (isTargetAccount) {
-            if (m.type === '+') accBalance += m.amount;
-            if (m.type === '-') accBalance -= m.amount;
+            const effectiveAmt = getMovementAccountAmount(m);
+            if (m.type === '+') accBalance += effectiveAmt;
+            if (m.type === '-') accBalance -= effectiveAmt;
           }
         });
       });
@@ -2087,6 +2248,271 @@
       }
     }
 
+    function findSplitGroupMovements(qData, groupId) {
+      const found = [];
+      qData.categories.forEach(cat => {
+        cat.movements.forEach(m => {
+          if (m.sharedSplit && m.sharedSplit.groupId === groupId) {
+            found.push({ cat, mov: m });
+          }
+        });
+      });
+      return found;
+    }
+
+    function openSplitExpenseModal(editGroupId = null) {
+      const qData = getCurrentPeriodData();
+      const normalCats = qData.categories.filter(c => c.type !== 'income' && c.id !== 'cat-mintos-direct');
+      if (normalCats.length < 2) {
+        alert("Necesitas al menos 2 categorías de presupuesto para compartir un gasto.");
+        return;
+      }
+
+      editingSplitGroupId = editGroupId;
+      document.getElementById('split-modal-title').textContent = editGroupId
+        ? '✎ Editar Gasto Compartido'
+        : '⚡ Gasto Compartido entre Categorías';
+      document.getElementById('split-submit-btn').textContent = editGroupId
+        ? 'Guardar Cambios'
+        : 'Registrar Gasto';
+
+      document.getElementById('split-desc-input').value = '';
+      document.getElementById('split-total-input').value = '';
+      document.getElementById('split-unit-select').value = 'eur';
+
+      const targetSelect = document.getElementById('split-target-cat-select');
+      targetSelect.innerHTML = normalCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${formatPercentageText(c.percentage || 0)}%)</option>`).join('');
+
+      const accSelect = document.getElementById('split-account-select');
+      accSelect.innerHTML = qData.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+
+      let existingTakenBySource = {};
+
+      if (editGroupId) {
+        const groupEntries = findSplitGroupMovements(qData, editGroupId);
+        let baseDesc = '';
+        let totalSum = 0;
+        let targetId = null;
+        let accountId = null;
+
+        groupEntries.forEach(({ cat, mov }) => {
+          const sp = mov.sharedSplit || {};
+          if (!targetId && sp.targetCatId) targetId = sp.targetCatId;
+          if (!accountId && mov.accountId) accountId = mov.accountId;
+          if (!baseDesc && sp.baseDesc) baseDesc = sp.baseDesc;
+
+          if (sp.role === 'own') {
+            totalSum = (typeof sp.totalExpenseAmount === 'number') ? sp.totalExpenseAmount : (mov.amount || 0);
+          } else if (sp.role === 'targetShare') {
+            if (sp.sourceCatId) {
+              existingTakenBySource[sp.sourceCatId] = (existingTakenBySource[sp.sourceCatId] || 0) + mov.amount;
+            }
+          }
+        });
+
+        if (targetId && normalCats.some(c => c.id === targetId)) {
+          targetSelect.value = targetId;
+        }
+        if (accountId && qData.accounts.some(a => a.id === accountId)) {
+          accSelect.value = accountId;
+        }
+        document.getElementById('split-desc-input').value = baseDesc;
+        document.getElementById('split-total-input').value = totalSum > 0 ? totalSum : '';
+      }
+
+      renderSplitSourceRows(existingTakenBySource);
+      document.getElementById('split-expense-modal').style.display = 'flex';
+      setTimeout(() => document.getElementById('split-desc-input').focus(), 100);
+    }
+
+    function closeSplitExpenseModal() {
+      editingSplitGroupId = null;
+      document.getElementById('split-expense-modal').style.display = 'none';
+    }
+
+    function renderSplitSourceRows(prefillMap = {}) {
+      const qData = getCurrentPeriodData();
+      const targetId = document.getElementById('split-target-cat-select').value;
+      const unit = document.getElementById('split-unit-select').value;
+      const listEl = document.getElementById('split-sources-list');
+      listEl.innerHTML = '';
+
+      const sourceCats = qData.categories.filter(c => c.type !== 'income' && c.id !== 'cat-mintos-direct' && c.id !== targetId);
+      sourceCats.forEach(cat => {
+        const metrics = getCategoryMetrics(cat, qData);
+        let prefillVal = '';
+        if (prefillMap && prefillMap[cat.id] > 0) {
+          if (unit === 'eur') {
+            prefillVal = prefillMap[cat.id];
+          } else {
+            const allocated = (qData.income || 0) * ((cat.percentage || 0) / 100);
+            prefillVal = allocated > 0 ? parseFloat(((prefillMap[cat.id] / allocated) * 100).toFixed(2)) : 0;
+          }
+        }
+        const row = document.createElement('div');
+        row.className = 'split-source-row';
+        row.innerHTML = `
+          <div class="split-source-info">
+            <div class="split-source-name">${escapeHtml(cat.name)}</div>
+            <div class="split-source-sub">Presupuesto: ${formatCurrency(metrics.allocatedEUR)} · Restante: ${formatCurrency(metrics.remainingEUR)}</div>
+          </div>
+          <input type="number" inputmode="decimal" step="any" min="0" class="split-source-input" data-cat-id="${cat.id}" value="${prefillVal}" placeholder="${unit === 'eur' ? '0.00 €' : '0 %'}" oninput="updateSplitSummary()">
+        `;
+        listEl.appendChild(row);
+      });
+
+      updateSplitSummary();
+    }
+
+    function getSplitTakenAmounts() {
+      const qData = getCurrentPeriodData();
+      const unit = document.getElementById('split-unit-select').value;
+      const inputs = document.querySelectorAll('#split-sources-list .split-source-input');
+      const result = [];
+      let totalTaken = 0;
+
+      inputs.forEach(inp => {
+        const catId = inp.getAttribute('data-cat-id');
+        const cat = qData.categories.find(c => c.id === catId);
+        const rawVal = sanitizeFloat(inp.value);
+        if (!cat || rawVal <= 0) return;
+
+        let eurTaken = 0;
+        if (unit === 'eur') {
+          eurTaken = rawVal;
+        } else {
+          const allocated = (qData.income || 0) * ((cat.percentage || 0) / 100);
+          eurTaken = allocated * (rawVal / 100);
+        }
+
+        eurTaken = parseFloat(eurTaken.toFixed(2));
+        if (eurTaken > 0) {
+          totalTaken += eurTaken;
+          result.push({ cat, amount: eurTaken });
+        }
+      });
+
+      return { items: result, totalTaken: parseFloat(totalTaken.toFixed(2)) };
+    }
+
+    function updateSplitSummary() {
+      const qData = getCurrentPeriodData();
+      const totalExpense = sanitizeFloat(document.getElementById('split-total-input').value);
+      const targetCatId = document.getElementById('split-target-cat-select').value;
+      const targetCat = qData.categories.find(c => c.id === targetCatId);
+      const targetBaseAllocated = targetCat ? ((qData.income || 0) * ((targetCat.percentage || 0) / 100)) : 0;
+      const { totalTaken } = getSplitTakenAmounts();
+      const ownAccountPortion = Math.max(0, parseFloat((totalExpense - totalTaken).toFixed(2)));
+      const projectedRemainingTarget = targetBaseAllocated - ownAccountPortion;
+      const box = document.getElementById('split-summary-box');
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between;"><span>Gasto total:</span><strong>${formatCurrency(totalExpense)}</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span>Tomado de otras categorías:</span><strong style="color:var(--primary)">${formatCurrency(totalTaken)}</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span>De cuenta propia:</span><strong style="color:var(--orange-brand)">${formatCurrency(ownAccountPortion)}</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span>Restante en categoría destino:</span><strong style="color:${Math.abs(projectedRemainingTarget) < 0.005 ? 'var(--orange-brand)' : (projectedRemainingTarget < 0 ? 'var(--danger)' : 'var(--success)')}">${formatCurrency(projectedRemainingTarget)}</strong></div>
+      `;
+    }
+
+    function submitSplitExpense() {
+      const qData = getCurrentPeriodData();
+      const desc = document.getElementById('split-desc-input').value.trim();
+      const totalExpense = sanitizeFloat(document.getElementById('split-total-input').value);
+      const targetCatId = document.getElementById('split-target-cat-select').value;
+      const accountId = document.getElementById('split-account-select').value;
+
+      if (!desc) {
+        alert("Escribe una descripción para el gasto.");
+        return;
+      }
+      if (totalExpense <= 0) {
+        alert("Introduce un monto total mayor a 0.");
+        return;
+      }
+
+      const targetCat = qData.categories.find(c => c.id === targetCatId);
+      if (!targetCat) return;
+
+      const { items: takenItems, totalTaken } = getSplitTakenAmounts();
+      if (totalTaken > totalExpense + 0.005) {
+        alert("Lo tomado de otras categorías supera el monto total del gasto.");
+        return;
+      }
+
+      if (editingSplitGroupId) {
+        qData.categories.forEach(cat => {
+          cat.movements = cat.movements.filter(m => !(m.sharedSplit && m.sharedSplit.groupId === editingSplitGroupId));
+        });
+      }
+
+      const groupId = editingSplitGroupId || ('split-' + Date.now());
+      const ownAccountPortion = Math.max(0, parseFloat((totalExpense - totalTaken).toFixed(2)));
+      const timestamp = Date.now();
+
+      if (ownAccountPortion > 0) {
+        const ownMovId = 'm-' + timestamp + '-own';
+        targetCat.movements.push({
+          id: ownMovId,
+          type: '-',
+          amount: ownAccountPortion,
+          desc: totalTaken > 0 ? `${desc} (parte propia)` : desc,
+          accountId: accountId,
+          sharedSplit: {
+            groupId: groupId,
+            role: 'own',
+            baseDesc: desc,
+            totalExpenseAmount: totalExpense,
+            targetCatId: targetCat.id
+          }
+        });
+        movementHistoryStack.push({ catId: targetCat.id, movId: ownMovId });
+      }
+
+      takenItems.forEach((item, idx) => {
+        const targetShareMovId = 'm-' + timestamp + '-tshare-' + idx;
+        targetCat.movements.push({
+          id: targetShareMovId,
+          type: '-',
+          amount: item.amount,
+          desc: `${desc} (desde ${item.cat.name})`,
+          accountId: accountId,
+          sharedSplit: {
+            groupId: groupId,
+            role: 'targetShare',
+            baseDesc: desc,
+            totalExpenseAmount: totalExpense,
+            targetCatId: targetCat.id,
+            sourceCatId: item.cat.id
+          }
+        });
+        movementHistoryStack.push({ catId: targetCat.id, movId: targetShareMovId });
+
+        const sourceTakeMovId = 'm-' + timestamp + '-stake-' + idx;
+        item.cat.movements.push({
+          id: sourceTakeMovId,
+          type: '-',
+          amount: item.amount,
+          desc: `Para ${desc} (${targetCat.name})`,
+          accountId: accountId,
+          sharedSplit: {
+            groupId: groupId,
+            role: 'sourceTake',
+            baseDesc: desc,
+            totalExpenseAmount: totalExpense,
+            targetCatId: targetCat.id,
+            sourceCatId: item.cat.id
+          }
+        });
+        movementHistoryStack.push({ catId: item.cat.id, movId: sourceTakeMovId });
+      });
+
+      qData.bankBalance = calculateAutoBankBalance(qData);
+      syncFuturePeriods(getCurrentPeriodKey());
+      saveState();
+      render();
+      closeSplitExpenseModal();
+    }
+
     function openTransferModal() {
       const qData = getCurrentPeriodData();
       if (!qData.accounts || qData.accounts.length < 2) {
@@ -2309,19 +2735,10 @@
       let overspentTotal = 0;
 
       qData.categories.forEach(cat => {
-        const isIncomeCat = cat.type === 'income';
-        const plusMovements = cat.movements.filter(m => m.type === '+');
-        const minusMovements = cat.movements.filter(m => m.type === '-');
+        const metrics = getCategoryMetrics(cat, qData);
 
-        const totalPlus = plusMovements.reduce((acc, m) => acc + m.amount, 0);
-        const totalSpentCat = minusMovements.reduce((acc, m) => acc + m.amount, 0);
-
-        const allocatedEUR = isIncomeCat ? totalPlus : ((qData.income || 0) * ((cat.percentage || 0) / 100));
-        const totalCatCalculated = allocatedEUR + (isIncomeCat ? 0 : totalPlus);
-        const remainingEUR = totalCatCalculated - totalSpentCat;
-
-        if (remainingEUR < 0) {
-          overspentTotal += Math.abs(remainingEUR);
+        if (metrics.remainingEUR < 0) {
+          overspentTotal += Math.abs(metrics.remainingEUR);
         }
 
         const cardEl = document.querySelector(`[data-id="${cat.id}"]`);
@@ -2329,17 +2746,29 @@
           const summaryCells = cardEl.querySelectorAll('.cat-summary > div');
           if (summaryCells.length >= 3) {
             const allocStrong = summaryCells[0].querySelector('strong');
-            if (allocStrong) allocStrong.textContent = formatCurrency(allocatedEUR);
+            if (allocStrong) allocStrong.textContent = formatCurrency(metrics.allocatedEUR);
 
             const allocTotalSpan = summaryCells[0].querySelector('.total-highlight');
-            if (allocTotalSpan) allocTotalSpan.textContent = `TOTAL: ${formatCurrency(totalCatCalculated)}`;
+            const showTotal = (!metrics.isIncomeCat && (metrics.plusMovements.length > 0 || metrics.sharedCoverage > 0));
+            if (allocTotalSpan) {
+              if (showTotal) {
+                allocTotalSpan.textContent = `TOTAL: ${formatCurrency(metrics.totalCatCalculated)}`;
+              } else {
+                allocTotalSpan.remove();
+              }
+            } else if (showTotal) {
+              const spanEl = document.createElement('span');
+              spanEl.className = 'total-highlight';
+              spanEl.textContent = `TOTAL: ${formatCurrency(metrics.totalCatCalculated)}`;
+              summaryCells[0].appendChild(spanEl);
+            }
 
             const remStrong = summaryCells[2].querySelector('strong');
             if (remStrong) {
-              remStrong.textContent = formatCurrency(remainingEUR);
-              if (Math.abs(remainingEUR) < 0.005) {
+              remStrong.textContent = formatCurrency(metrics.remainingEUR);
+              if (Math.abs(metrics.remainingEUR) < 0.005) {
                 remStrong.style.color = 'var(--orange-brand)';
-              } else if (remainingEUR < 0) {
+              } else if (metrics.remainingEUR < 0) {
                 remStrong.style.color = 'var(--danger)';
               } else {
                 remStrong.style.color = 'var(--success)';
@@ -2543,7 +2972,16 @@
         if (mov) {
           if (field === 'type') mov.type = value;
           else if (field === 'desc') mov.desc = value;
-          else if (field === 'amount') mov.amount = sanitizeFloat(value);
+          else if (field === 'amount') {
+            const newAmt = sanitizeFloat(value);
+            if (mov.sharedSplit && mov.sharedSplit.role === 'own') {
+              const oldOwn = mov.amount || 0;
+              const oldTotal = typeof mov.sharedSplit.totalExpenseAmount === 'number' ? mov.sharedSplit.totalExpenseAmount : oldOwn;
+              const diff = newAmt - oldOwn;
+              mov.sharedSplit.totalExpenseAmount = Math.max(0, parseFloat((oldTotal + diff).toFixed(2)));
+            }
+            mov.amount = newAmt;
+          }
           else if (field === 'accountId') mov.accountId = value;
 
           qData.bankBalance = calculateAutoBankBalance(qData);
@@ -2637,19 +3075,9 @@
 
       let overspentTotal = 0;
       qData.categories.forEach(cat => {
-        const isIncomeCat = cat.type === 'income';
-        const plusMovements = cat.movements.filter(m => m.type === '+');
-        const minusMovements = cat.movements.filter(m => m.type === '-');
-        
-        const totalPlus = plusMovements.reduce((acc, m) => acc + m.amount, 0);
-        const totalSpentCat = minusMovements.reduce((acc, m) => acc + m.amount, 0);
-
-        let allocatedEUR = isIncomeCat ? totalPlus : (qData.income * (cat.percentage / 100));
-        let totalCatCalculated = allocatedEUR + (isIncomeCat ? 0 : totalPlus);
-        let remainingEUR = totalCatCalculated - totalSpentCat;
-
-        if (remainingEUR < 0) {
-          overspentTotal += Math.abs(remainingEUR);
+        const metrics = getCategoryMetrics(cat, qData);
+        if (metrics.remainingEUR < 0) {
+          overspentTotal += Math.abs(metrics.remainingEUR);
         }
       });
       
@@ -2661,39 +3089,22 @@
       container.innerHTML = '';
 
       qData.categories.forEach(cat => {
-        const isIncomeCat = cat.type === 'income';
-        const plusMovements = cat.movements.filter(m => m.type === '+');
-        const minusMovements = cat.movements.filter(m => m.type === '-');
-        const sortedMovements = [...plusMovements, ...minusMovements];
-
-        const totalPlus = plusMovements.reduce((acc, m) => acc + m.amount, 0);
-        const totalSpentCat = minusMovements.reduce((acc, m) => acc + m.amount, 0);
-
-        let allocatedEUR = 0;
-        let displayedPct = 0;
-
-        if (isIncomeCat) {
-          allocatedEUR = totalPlus;
-          displayedPct = (qData.income > 0) ? ((totalPlus / qData.income) * 100) : 0;
-        } else {
-          allocatedEUR = (qData.income * (cat.percentage / 100));
-          displayedPct = cat.percentage || 0;
-        }
-
-        const totalCatCalculated = allocatedEUR + (isIncomeCat ? 0 : totalPlus);
-        const remainingEUR = totalCatCalculated - totalSpentCat;
+        const metrics = getCategoryMetrics(cat, qData);
+        const sortedMovements = [...metrics.plusMovements, ...metrics.minusMovements];
 
         let remainingColor = 'var(--success)';
-        if (Math.abs(remainingEUR) < 0.005) {
+        if (Math.abs(metrics.remainingEUR) < 0.005) {
           remainingColor = 'var(--orange-brand)';
-        } else if (remainingEUR < 0) {
+        } else if (metrics.remainingEUR < 0) {
           remainingColor = 'var(--danger)';
         }
+
+        const showTotalHighlight = (!metrics.isIncomeCat && (metrics.plusMovements.length > 0 || metrics.sharedCoverage > 0));
 
         const card = document.createElement('article');
         let cardClasses = 'category-card';
         if (cat.collapsed) cardClasses += ' collapsed';
-        if (isIncomeCat) {
+        if (metrics.isIncomeCat) {
           cardClasses += ' income-type';
           if (cat.bgStyle === 'image') cardClasses += ' bg-money';
         }
@@ -2715,7 +3126,7 @@
             <input type="text" class="cat-title-input" value="${escapeHtml(cat.name)}" onchange="updateCatName('${cat.id}', this.value)">
             
             <div class="pct-input-group">
-              <input type="number" inputmode="decimal" enterkeyhint="done" step="any" value="${formatPercentageInput(displayedPct)}" ${isIncomeCat ? 'readonly style="opacity:0.8;"' : `onkeydown="handlePctKeyDown(event, this)" onchange="updateCatPercentage('${cat.id}', this.value)" oninput="updateCatPercentage('${cat.id}', this.value)"`}>
+              <input type="number" inputmode="decimal" enterkeyhint="done" step="any" value="${formatPercentageInput(metrics.displayedPct)}" ${metrics.isIncomeCat ? 'readonly style="opacity:0.8;"' : `onkeydown="handlePctKeyDown(event, this)" onchange="updateCatPercentage('${cat.id}', this.value)" oninput="updateCatPercentage('${cat.id}', this.value)"`}>
               <span>%</span>
             </div>
             <button class="btn-toggle-cat" onclick="toggleCategoryCollapse('${cat.id}', event)" title="${cat.collapsed ? 'Desplegar categoría' : 'Cerrar categoría'}">
@@ -2727,18 +3138,18 @@
           <div class="cat-body-content">
             <div class="cat-summary">
               <div>
-                <span>${isIncomeCat ? 'Entradas (+)' : 'Asignado'}</span>
-                <strong>${formatCurrency(allocatedEUR)}</strong>
-                ${(!isIncomeCat && plusMovements.length > 0) ? `<span class="total-highlight">TOTAL: ${formatCurrency(totalCatCalculated)}</span>` : ''}
+                <span>${metrics.isIncomeCat ? 'Entradas (+)' : 'Asignado'}</span>
+                <strong>${formatCurrency(metrics.allocatedEUR)}</strong>
+                ${showTotalHighlight ? `<span class="total-highlight">TOTAL: ${formatCurrency(metrics.totalCatCalculated)}</span>` : ''}
               </div>
               <div>
                 <span>Gastado</span>
-                <strong style="color: var(--text-main)">${formatCurrency(totalSpentCat)}</strong>
+                <strong style="color: var(--text-main)">${formatCurrency(metrics.totalSpentCat)}</strong>
               </div>
               <div>
                 <span>Restante</span>
                 <strong style="color: ${remainingColor}">
-                  ${formatCurrency(remainingEUR)}
+                  ${formatCurrency(metrics.remainingEUR)}
                 </strong>
               </div>
               <div class="summary-actions-cell">
@@ -2755,7 +3166,11 @@
             <div class="movements-section">
               <ul class="movement-list">
                 ${sortedMovements.length === 0 ? '<li style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding: 6px 0;">Sin movimientos</li>' : ''}
-                ${sortedMovements.map(m => `
+                ${sortedMovements.map(m => {
+                  const isOwnSplit = m.sharedSplit && m.sharedSplit.role === 'own';
+                  const hasSharedGroup = m.sharedSplit && m.sharedSplit.groupId;
+                  const totalExpenseLabel = isOwnSplit ? (typeof m.sharedSplit.totalExpenseAmount === 'number' ? m.sharedSplit.totalExpenseAmount : m.amount) : 0;
+                  return `
                   <li class="movement-item ${m.type === '+' ? 'plus' : 'minus'}">
                     <select class="mov-type-select" onchange="updateMovement('${cat.id}', '${m.id}', 'type', this.value)">
                       <option value="-" ${m.type === '-' ? 'selected' : ''}>-</option>
@@ -2765,12 +3180,17 @@
                       <option value="" ${!m.accountId ? 'selected' : ''}>Gral</option>
                       ${qData.accounts.map(a => `<option value="${a.id}" ${m.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
                     </select>
-                    <input type="text" class="mov-desc-input" value="${escapeHtml(m.desc)}" onchange="updateMovement('${cat.id}', '${m.id}', 'desc', this.value)">
+                    <div class="mov-desc-wrap">
+                      <input type="text" class="mov-desc-input" value="${escapeHtml(m.desc)}" onchange="updateMovement('${cat.id}', '${m.id}', 'desc', this.value)">
+                      ${isOwnSplit ? `<span class="mov-own-sub">Gasto total: ${formatCurrency(totalExpenseLabel)}</span>` : ''}
+                    </div>
                     <input type="number" inputmode="decimal" step="any" class="mov-amount-input" value="${m.amount}" onchange="updateMovement('${cat.id}', '${m.id}', 'amount', this.value)">
                     <span style="font-size:0.75rem; color:var(--text-muted);">€</span>
+                    ${hasSharedGroup ? `<button type="button" class="btn-edit-split" onclick="openSplitExpenseModal('${m.sharedSplit.groupId}')" title="Editar gasto compartido">✎</button>` : ''}
                     <button class="btn-icon" onclick="deleteMovement('${cat.id}', '${m.id}')">&times;</button>
                   </li>
-                `).join('')}
+                `;
+                }).join('')}
               </ul>
 
               <form class="mov-form" id="form-mov-${cat.id}" onsubmit="addMovement('${cat.id}', event)">
@@ -2800,78 +3220,6 @@
           setTimeout(() => inputDesc.focus(), 50);
         }
         focusTargetCatId = null;
-      }
-    }
-
-    function exportToCSV() {
-      const qData = getCurrentPeriodData();
-      const periodLabel = state.viewMode === 'quarter' ? `Trimestre ${state.activeQuarter}` : `Mes ${MONTH_NAMES[parseInt(state.activeMonth.replace('M','')) - 1]}`;
-      let csv = "Periodo,Tipo,Categoria,Cuenta,Descripcion,Monto (EUR)\n";
-
-      qData.categories.forEach(cat => {
-        if (cat.movements.length === 0) {
-          csv += `"${periodLabel}","N/A","${cat.name}","N/A","Sin movimientos","0"\n`;
-        } else {
-          cat.movements.forEach(m => {
-            const accObj = qData.accounts.find(a => a.id === m.accountId);
-            const accName = accObj ? accObj.name : 'General';
-            csv += `"${periodLabel}","${m.type}","${cat.name}","${accName}","${m.desc}",${m.amount}\n`;
-          });
-        }
-      });
-
-      const blob = new Blob([csv], { type: "text/plain;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-    }
-
-    function exportToPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const qData = getCurrentPeriodData();
-      const periodLabel = state.viewMode === 'quarter' ? `Trimestre ${state.activeQuarter}` : `Mes ${MONTH_NAMES[parseInt(state.activeMonth.replace('M','')) - 1]}`;
-
-      doc.setFontSize(16);
-      doc.text(`Tracker Financiero - ${periodLabel}`, 14, 15);
-      
-      doc.setFontSize(10);
-      doc.text(`Ingresos: ${formatCurrency(qData.income)}  |  Capital Inicial: ${formatCurrency(qData.initialCapital)}  |  Saldo Total: ${formatCurrency(qData.bankBalance)}`, 14, 23);
-
-      const tableRows = [];
-      qData.categories.forEach(cat => {
-        const isIncome = cat.type === 'income';
-        const plus = cat.movements.filter(m => m.type === '+').reduce((acc, m) => acc + m.amount, 0);
-        const minus = cat.movements.filter(m => m.type === '-').reduce((acc, m) => acc + m.amount, 0);
-
-        let allocated = isIncome ? plus : (qData.income * (cat.percentage / 100));
-        let pctLabel = isIncome ? `${formatPercentageText(qData.income > 0 ? (plus/qData.income*100) : 0)}%` : `${formatPercentageText(cat.percentage)}%`;
-        let remaining = allocated + (isIncome ? 0 : plus) - minus;
-
-        tableRows.push([
-          cat.name,
-          pctLabel,
-          formatCurrency(allocated),
-          formatCurrency(minus),
-          formatCurrency(remaining)
-        ]);
-      });
-
-      if (typeof doc.autoTable === 'function') {
-        doc.autoTable({
-          startY: 30,
-          head: [['Categoría', '%', 'Asignado/Entrada', 'Gastado', 'Restante']],
-          body: tableRows,
-          theme: 'striped',
-          headStyles: { fillStyle: [59, 130, 246] }
-        });
-      }
-
-      const pdfDataUri = doc.output('datauristring');
-      const win = window.open();
-      if (win) {
-        win.document.write(`<iframe src="${pdfDataUri}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`);
-      } else {
-        doc.save(`Tracker_${periodLabel.replace(/\s+/g, '_')}.pdf`);
       }
     }
 
